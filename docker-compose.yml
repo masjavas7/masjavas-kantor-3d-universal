@@ -1,0 +1,9 @@
+# Kantor 3D Universal by MasJavas
+# Jalankan: docker compose up -d   lalu buka http://localhost:8765
+services:
+  kantor-3d:
+    build: .
+    container_name: kantor-3d-universal
+    ports:
+      - "8765:80"
+    restart: unless-stopped
