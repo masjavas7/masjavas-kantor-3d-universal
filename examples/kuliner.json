@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "preset": "kuliner",
+  "businessName": "Warung Rasa Nusantara",
+  "theme": "#dc2626",
+  "rooms": [
+    {
+      "name": "Area Makan"
+    },
+    {
+      "name": "Dapur"
+    },
+    {
+      "name": "Kasir"
+    }
+  ],
+  "people": [
+    {
+      "name": "Nina",
+      "role": "Pemilik",
+      "room": 2,
+      "color": "#dc2626"
+    },
+    {
+      "name": "Omar",
+      "role": "Koki",
+      "room": 1,
+      "color": "#f8fafc"
+    },
+    {
+      "name": "Putri",
+      "role": "Pelayan",
+      "room": 0,
+      "color": "#059669"
+    },
+    {
+      "name": "Rian",
+      "role": "Pelayan",
+      "room": 0,
+      "color": "#2563eb"
+    }
+  ]
+}
