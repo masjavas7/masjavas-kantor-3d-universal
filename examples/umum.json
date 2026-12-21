@@ -5,39 +5,52 @@
   "theme": "#2563eb",
   "rooms": [
     {
-      "name": "Ruang Kerja"
+      "name": "Resepsionis",
+      "floor": 1
     },
     {
-      "name": "Ruang Rapat"
+      "name": "Ruang Rapat",
+      "floor": 1
     },
     {
-      "name": "Resepsionis"
+      "name": "Operasional & SDM",
+      "floor": 2
+    },
+    {
+      "name": "Keuangan & Direksi",
+      "floor": 3
     }
   ],
   "people": [
     {
       "name": "Andi",
-      "role": "Manajer",
-      "room": 0,
+      "role": "Direktur",
+      "room": 3,
       "color": "#2563eb"
     },
     {
       "name": "Bina",
-      "role": "Admin",
-      "room": 0,
+      "role": "Keuangan",
+      "room": 3,
       "color": "#db2777"
     },
     {
       "name": "Citra",
-      "role": "Keuangan",
-      "room": 0,
+      "role": "Operasional",
+      "room": 2,
       "color": "#059669"
     },
     {
       "name": "Dodi",
       "role": "Resepsionis",
-      "room": 2,
+      "room": 0,
       "color": "#d97706"
+    },
+    {
+      "name": "Eka",
+      "role": "SDM",
+      "room": 2,
+      "color": "#7c3aed"
     }
   ]
 }
