@@ -8,22 +8,24 @@ Siapa pun bisa mengunduh, menjalankan, lalu membuat kantor 3D versinya sendiri: 
 
 ## Fitur
 
-- Scene 3D fullscreen: lantai per zona, dinding berjendela, meja-kursi, orang beranimasi halus dengan label nama & peran, tanaman, dan papan nama bisnis.
-- Kamera bebas: seret untuk memutar, roda mouse untuk zoom, seret kanan (atau Shift+seret) untuk menggeser.
-- Panel kustomisasi di dalam aplikasi:
+- **Gedung tiga tingkat** modern-futuristik: fasad curtain-wall kaca dengan sudut melengkung, atap lengkung organik, lift kaca silinder bergerak, tangga penghubung, strip LED, lampu cincin, layar hologram lobi, rooftop garden, dan panel surya. Pencahayaan bayangan lembut + tone mapping sinematik.
+- **Kontrol lantai**: tombol Semua / Lantai 1 / Lantai 2 / Lantai 3 — memilih lantai memfokuskan kamera dan menyembunyikan lantai di atasnya (cutaway) supaya isi lantai terlihat; mode Semua menampilkan gedung utuh.
+- **Kamera preset** Atas / Depan / Tur (putaran otomatis), plus kamera bebas: seret untuk memutar, roda mouse untuk zoom, seret kanan (atau Shift+seret) untuk menggeser.
+- **Mode Siang / Senja**: senja menyalakan glow hangat LED dan signage.
+- Panel kustomisasi glassmorphism di dalam aplikasi:
   - Nama bisnis dan warna tema.
-  - Ruang/zona: tambah, hapus, ganti nama.
-  - Orang/tim: nama, peran, ruang, warna baju; tambah dan hapus.
+  - Ruang/zona: tambah, hapus, ganti nama, dan **pilih lantainya (1/2/3)**. Konfigurasi lama tanpa lantai otomatis dianggap lantai 1.
+  - Orang/tim: nama, peran, ruang (otomatis di lantai ruangnya), warna baju; tambah dan hapus.
   - Tersimpan otomatis di browser (localStorage) — buka lagi, kantor Anda tetap sama.
   - Ekspor/impor konfigurasi JSON untuk cadangan atau berbagi.
   - Reset ke contoh preset.
-- 6 preset siap pakai, lengkap dengan properti khasnya:
-  - **Kantor Umum** — meja rapat.
-  - **Bisnis Furniture** — sofa dan rak display, showroom, bengkel, gudang.
-  - **Toko Fashion** — rak pakaian dan manekin.
-  - **Kuliner/Restoran** — meja makan, dapur, kasir.
-  - **Jasa/Agensi** — papan presentasi studio kreatif.
-  - **Toko Online** — tumpukan kardus packing dan studio foto produk.
+- 6 preset siap pakai, identitas bisnisnya langsung terbaca dari bangunan, material, properti, dan signage-nya:
+  - **Kantor Umum** — divisi Resepsionis & Ruang Rapat (L1), Operasional & SDM (L2), Keuangan & Direksi (L3); korporat biru, ruang rapat kaca.
+  - **Bisnis Furniture** — **kayu jati alami dominan** (parket berserat, kolom/balok/bilah jati, signage ukiran Jepara), divisi Showroom & Penjualan + Kasir & Admin (L1), Desain & Pemasaran (L2), Bengkel Tukang & Finishing + Gudang & Pengiriman (L3); sofa & lemari ukir, meja kerja + gelondongan jati.
+  - **Toko Fashion** — divisi Area Display & Pramuniaga + Kasir (L1), Desain Koleksi & Pemasaran (L2), Produksi Jahit & QC + Gudang Stok (L3); butik pastel/rose, rak pakaian, manekin, cermin, runway mini.
+  - **Kuliner/Restoran** — divisi Area Makan + Kasir (L1), Dapur & Koki + Pemasaran & Delivery Order (L2), Gudang Bahan & Kantor (L3); lampu gantung hangat, papan menu digital.
+  - **Jasa/Agensi** — divisi Resepsionis & Ruang Klien (L1), Studio Kreatif (L2), Produksi Digital & Pemasaran (L3); layar presentasi, dinding sticky notes, sofa kolaborasi.
+  - **Toko Online** — divisi Admin & Customer Service + Kasir & Keuangan (L1), Studio Foto & Pemasaran Marketplace (L2), Packing & Gudang Pengiriman (L3); rak tinggi, kardus, timbangan, lampu ring.
 - Murni contoh fiktif. Tidak ada data pribadi, tidak ada server, tidak ada pelacakan.
 
 ## Cara mengunduh
