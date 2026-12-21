@@ -5,39 +5,60 @@
   "theme": "#7c3aed",
   "rooms": [
     {
-      "name": "Studio Kreatif"
+      "name": "Resepsionis & Ruang Klien",
+      "floor": 1
     },
     {
-      "name": "Ruang Klien"
+      "name": "Studio Kreatif",
+      "floor": 2
     },
     {
-      "name": "Ruang Fokus"
+      "name": "Produksi Digital & Pemasaran",
+      "floor": 3
     }
   ],
   "people": [
     {
       "name": "Sari",
       "role": "Direktur Kreatif",
-      "room": 0,
+      "room": 1,
       "color": "#7c3aed"
     },
     {
       "name": "Tono",
       "role": "Desainer",
-      "room": 0,
+      "room": 1,
       "color": "#2563eb"
+    },
+    {
+      "name": "Laras",
+      "role": "Penulis Konten",
+      "room": 1,
+      "color": "#db2777"
     },
     {
       "name": "Umi",
       "role": "Account Manager",
-      "room": 1,
-      "color": "#db2777"
+      "room": 0,
+      "color": "#d97706"
     },
     {
       "name": "Vino",
       "role": "Programmer",
       "room": 2,
       "color": "#059669"
+    },
+    {
+      "name": "Rafi",
+      "role": "Editor Video",
+      "room": 2,
+      "color": "#0ea5e9"
+    },
+    {
+      "name": "Maya",
+      "role": "Pemasaran",
+      "room": 2,
+      "color": "#ec4899"
     }
   ]
 }
