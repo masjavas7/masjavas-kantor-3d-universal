@@ -15,6 +15,10 @@
     {
       "name": "Produksi Digital & Pemasaran",
       "floor": 3
+    },
+    {
+      "name": "Ruang Terbuka & Coffee Shop",
+      "floor": 1
     }
   ],
   "people": [
@@ -59,6 +63,24 @@
       "role": "Pemasaran",
       "room": 2,
       "color": "#ec4899"
+    },
+    {
+      "name": "Dimas",
+      "role": "Barista",
+      "room": 3,
+      "color": "#6b4a2f"
+    },
+    {
+      "name": "Nina",
+      "role": "Pelanggan Ngopi",
+      "room": 3,
+      "color": "#8a6d5a"
+    },
+    {
+      "name": "Bimo",
+      "role": "Pelanggan Ngopi",
+      "room": 3,
+      "color": "#54606e"
     }
   ]
 }
