@@ -2,26 +2,34 @@
   "version": 1,
   "preset": "furniture",
   "businessName": "Furniture Kayu Jati",
-  "theme": "#92400e",
+  "theme": "#b45309",
   "rooms": [
     {
-      "name": "Showroom"
+      "name": "Showroom & Penjualan",
+      "floor": 1
     },
     {
-      "name": "Bengkel Produksi"
+      "name": "Kasir & Admin",
+      "floor": 1
     },
     {
-      "name": "Gudang"
+      "name": "Desain & Pemasaran",
+      "floor": 2
     },
     {
-      "name": "Kasir"
+      "name": "Bengkel Tukang & Finishing",
+      "floor": 3
+    },
+    {
+      "name": "Gudang & Pengiriman",
+      "floor": 3
     }
   ],
   "people": [
     {
       "name": "Eko",
       "role": "Pemilik",
-      "room": 0,
+      "room": 2,
       "color": "#92400e"
     },
     {
@@ -31,22 +39,40 @@
       "color": "#db2777"
     },
     {
+      "name": "Intan",
+      "role": "Kasir",
+      "room": 1,
+      "color": "#d97706"
+    },
+    {
+      "name": "Raka",
+      "role": "Desainer Produk",
+      "room": 2,
+      "color": "#2563eb"
+    },
+    {
+      "name": "Sinta",
+      "role": "Pemasaran Online",
+      "room": 2,
+      "color": "#7c3aed"
+    },
+    {
       "name": "Gilang",
       "role": "Tukang Kayu",
-      "room": 1,
+      "room": 3,
       "color": "#059669"
     },
     {
-      "name": "Hadi",
-      "role": "Gudang",
-      "room": 2,
-      "color": "#475569"
+      "name": "Joko",
+      "role": "Tukang Ukir & Finishing",
+      "room": 3,
+      "color": "#b45309"
     },
     {
-      "name": "Intan",
-      "role": "Kasir",
-      "room": 3,
-      "color": "#d97706"
+      "name": "Hadi",
+      "role": "Gudang & Pengiriman",
+      "room": 4,
+      "color": "#475569"
     }
   ]
 }
