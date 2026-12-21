@@ -38,29 +38,72 @@ Atau bila Anda memakai Git:
 git clone https://github.com/masjavas7/masjavas-kantor-3d-universal.git
 ```
 
-## Cara menjalankan
+## Install di mana saja
 
-### Windows (paling gampang)
+Aplikasi ini murni file statis (HTML/CSS/JavaScript + Three.js lokal di `vendor/`). Tidak ada backend dan tidak ada database, jadi bisa dipasang di Windows, Linux/VPS Ubuntu, Docker, atau hosting statis apa pun. Setelah halaman terbuka, semuanya jalan offline.
 
-Klik dua kali **`jalankan.bat`**. Browser akan terbuka otomatis ke kantor 3D Anda. Syarat: Python 3 terpasang (gratis di [python.org](https://www.python.org/downloads/); saat install, centang "Add Python to PATH").
+> Kenapa tidak cukup klik dua kali `index.html`? Browser modern memblokir pemuatan modul JavaScript dari file lokal (aturan keamanan CORS), jadi aplikasi perlu disajikan lewat server lokal kecil atau hosting. Semua cara di bawah melakukan itu untuk Anda.
 
-### Mac / Linux
+### Windows
+
+1. Unduh ZIP repo ini (tombol hijau **Code** → **Download ZIP**), lalu ekstrak ke folder mana pun, misalnya `Documents\Kantor3D`.
+2. Pastikan Python 3 terpasang. Belum punya? Unduh gratis di [python.org/downloads](https://www.python.org/downloads/), jalankan installer, dan **centang "Add Python to PATH"** di layar pertama.
+3. Klik dua kali **`jalankan.bat`** di folder hasil ekstrak.
+4. Browser terbuka otomatis ke `http://localhost:8765` — kantor 3D Anda tampil. Untuk berhenti, tutup jendela hitam (Command Prompt) yang terbuka.
+5. Bila Python belum terpasang, `jalankan.bat` menampilkan petunjuk pemasangannya langkah demi langkah.
+
+### Linux / VPS Ubuntu
+
+Cara cepat (langsung dari folder repo):
 
 ```bash
-./jalankan.sh
+git clone https://github.com/masjavas7/masjavas-kantor-3d-universal.git
+cd masjavas-kantor-3d-universal
+./jalankan.sh            # port default 8765
+PORT=9000 ./jalankan.sh  # atau port lain; bisa juga ./jalankan.sh 9000
 ```
 
-### Cara manual (semua sistem)
+Lalu buka `http://localhost:8765`. Syarat: `python3` (di Ubuntu: `sudo apt update && sudo apt install -y python3`).
 
-Di dalam folder proyek, jalankan:
+Cara install permanen di VPS (misalnya ke `/opt`):
 
 ```bash
-python3 -m http.server 8765
+./install.sh /opt/kantor-3d-universal
+cd /opt/kantor-3d-universal && ./jalankan.sh
 ```
 
-Lalu buka `http://localhost:8765` di browser.
+Supaya jalan otomatis saat VPS menyala, pakai contoh systemd di [`deploy/kantor-3d.service`](deploy/kantor-3d.service):
 
-> Kenapa tidak cukup klik dua kali `index.html`? Browser modern memblokir pemuatan modul JavaScript dari file lokal (aturan keamanan CORS), jadi aplikasi perlu disajikan lewat server lokal kecil seperti di atas. Setelah halaman terbuka, semuanya jalan offline — Three.js sudah disertakan di folder `vendor/`, tidak ada yang diambil dari internet.
+```bash
+sudo cp deploy/kantor-3d.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now kantor-3d
+curl -I http://127.0.0.1:8765
+```
+
+Di belakang reverse proxy (domain Anda sendiri, HTTPS diurus proxy):
+
+- Caddy: contoh di [`deploy/Caddyfile.example`](deploy/Caddyfile.example).
+- Nginx: contoh di [`deploy/nginx.example.conf`](deploy/nginx.example.conf).
+
+Keduanya meneruskan domain Anda ke aplikasi di `127.0.0.1:8765`. Ganti `kantor.contoh-domain-anda.com` dengan domain Anda.
+
+### Docker
+
+```bash
+docker compose up -d
+```
+
+Lalu buka `http://localhost:8765`. Berhenti: `docker compose down`. Tanpa compose:
+
+```bash
+docker build -t kantor-3d-universal .
+docker run -d -p 8765:80 --name kantor-3d-universal kantor-3d-universal
+```
+
+### Hosting statis apa pun
+
+Unggah seluruh isi folder ini (`index.html`, `js/`, `vendor/`, `examples/`, `docs/`) ke hosting statis pilihan Anda — misalnya GitHub Pages, Netlify, Vercel, Cloudflare Pages, atau folder `public_html` hosting biasa. Tidak ada langkah build; halaman langsung jalan. Konfigurasi tiap pengunjung tersimpan di browsernya sendiri.
 
 ## Cara kustomisasi (tanpa coding)
 
@@ -88,7 +131,11 @@ masjavas-kantor-3d-universal/
 ├── examples/           # contoh konfigurasi JSON tiap preset
 ├── docs/screenshot.png # gambar contoh
 ├── jalankan.bat        # jalan sekali klik di Windows
-└── jalankan.sh         # jalan sekali perintah di Mac/Linux
+├── jalankan.sh         # jalan sekali perintah di Linux/Mac (port via PORT)
+├── install.sh          # install permanen di Linux/VPS Ubuntu
+├── Dockerfile          # image Docker (nginx alpine)
+├── docker-compose.yml  # docker compose up -d
+└── deploy/             # contoh systemd, Caddy, dan Nginx
 ```
 
 ## Lisensi
