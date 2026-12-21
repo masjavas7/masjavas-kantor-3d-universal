@@ -1,0 +1,5 @@
+# Contoh Caddy reverse proxy (generik) — ganti domain dengan domain Anda.
+# Syarat: aplikasi jalan di 127.0.0.1:8765 (mis. lewat systemd di atas).
+kantor.contoh-domain-anda.com {
+	reverse_proxy 127.0.0.1:8765
+}
