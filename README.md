@@ -8,7 +8,10 @@ Siapa pun bisa mengunduh, menjalankan, lalu membuat kantor 3D versinya sendiri: 
 
 ## Fitur
 
-- **Gedung tiga tingkat** modern-futuristik: fasad curtain-wall kaca dengan sudut melengkung, atap lengkung organik, lift kaca silinder bergerak, tangga penghubung, strip LED, lampu cincin, layar hologram lobi, rooftop garden, dan panel surya. Pencahayaan bayangan lembut + tone mapping sinematik.
+- **Gedung tiga tingkat** modern-futuristik: fasad curtain-wall kaca dengan sudut melengkung, atap tertutup rapi dengan rooftop garden dan panel surya, lift kaca silinder bergerak, strip LED, layar hologram lobi. Pencahayaan bayangan lembut + tone mapping sinematik.
+- **Atrium terbuka seperti mal**: lantai 2 dan 3 berupa galeri/balkon mengelilingi void tengah dengan railing kaca, sehingga dari lantai atas terlihat turun ke lantai di bawahnya. Tangga dan lift kaca mengelilingi void, lampu cincin menggantung di tengah atrium.
+- **Ruang Terbuka & Coffee Shop** di lantai 1 setiap preset: meja bar terbuka, mesin kopi, etalase pastry, papan menu kopi, barista, dan pelanggan duduk ngopi — area bersama yang hidup, tanpa sekat penuh.
+- **Interior terisi penuh dan realistis**: tiap divisi dipenuhi furnitur sesuai jasanya dengan proporsi manusia–furnitur yang wajar, detail kantor asli (monitor menyala, kertas/katalog, cangkir kopi, AC dinding, jam dinding, blind, papan pengumuman, tanaman, karpet).
 - **Kontrol lantai**: tombol Semua / Lantai 1 / Lantai 2 / Lantai 3 — memilih lantai memfokuskan kamera dan menyembunyikan lantai di atasnya (cutaway) supaya isi lantai terlihat; mode Semua menampilkan gedung utuh.
 - **Kamera preset** Atas / Depan / Tur (putaran otomatis), plus kamera bebas: seret untuk memutar, roda mouse untuk zoom, seret kanan (atau Shift+seret) untuk menggeser.
 - **Mode Siang / Senja**: senja menyalakan glow hangat LED dan signage.
