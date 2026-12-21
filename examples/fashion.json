@@ -5,23 +5,31 @@
   "theme": "#db2777",
   "rooms": [
     {
-      "name": "Area Display"
+      "name": "Area Display & Pramuniaga",
+      "floor": 1
     },
     {
-      "name": "Kamar Pas"
+      "name": "Kasir",
+      "floor": 1
     },
     {
-      "name": "Kasir"
+      "name": "Desain Koleksi & Pemasaran",
+      "floor": 2
     },
     {
-      "name": "Gudang Stok"
+      "name": "Produksi Jahit & QC",
+      "floor": 3
+    },
+    {
+      "name": "Gudang Stok",
+      "floor": 3
     }
   ],
   "people": [
     {
       "name": "Jihan",
       "role": "Pemilik",
-      "room": 0,
+      "room": 2,
       "color": "#db2777"
     },
     {
@@ -33,14 +41,32 @@
     {
       "name": "Lala",
       "role": "Kasir",
-      "room": 2,
+      "room": 1,
       "color": "#d97706"
     },
     {
-      "name": "Mira",
-      "role": "Stok",
+      "name": "Nadia",
+      "role": "Desainer Koleksi",
+      "room": 2,
+      "color": "#ec4899"
+    },
+    {
+      "name": "Rani",
+      "role": "Konten & Sosmed",
+      "room": 2,
+      "color": "#2563eb"
+    },
+    {
+      "name": "Sari",
+      "role": "Penjahit",
       "room": 3,
       "color": "#059669"
+    },
+    {
+      "name": "Mira",
+      "role": "QC & Gudang Stok",
+      "room": 4,
+      "color": "#475569"
     }
   ]
 }
