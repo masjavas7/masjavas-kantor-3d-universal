@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "preset": "agensi",
+  "businessName": "Agensi Kreatif Kita",
+  "theme": "#7c3aed",
+  "rooms": [
+    {
+      "name": "Studio Kreatif"
+    },
+    {
+      "name": "Ruang Klien"
+    },
+    {
+      "name": "Ruang Fokus"
+    }
+  ],
+  "people": [
+    {
+      "name": "Sari",
+      "role": "Direktur Kreatif",
+      "room": 0,
+      "color": "#7c3aed"
+    },
+    {
+      "name": "Tono",
+      "role": "Desainer",
+      "room": 0,
+      "color": "#2563eb"
+    },
+    {
+      "name": "Umi",
+      "role": "Account Manager",
+      "room": 1,
+      "color": "#db2777"
+    },
+    {
+      "name": "Vino",
+      "role": "Programmer",
+      "room": 2,
+      "color": "#059669"
+    }
+  ]
+}
