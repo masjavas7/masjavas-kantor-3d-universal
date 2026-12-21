@@ -5,26 +5,37 @@
   "theme": "#dc2626",
   "rooms": [
     {
-      "name": "Area Makan"
+      "name": "Area Makan",
+      "floor": 1
     },
     {
-      "name": "Dapur"
+      "name": "Kasir",
+      "floor": 1
     },
     {
-      "name": "Kasir"
+      "name": "Dapur & Koki",
+      "floor": 2
+    },
+    {
+      "name": "Pemasaran & Delivery Order",
+      "floor": 2
+    },
+    {
+      "name": "Gudang Bahan & Kantor",
+      "floor": 3
     }
   ],
   "people": [
     {
       "name": "Nina",
       "role": "Pemilik",
-      "room": 2,
+      "room": 4,
       "color": "#dc2626"
     },
     {
       "name": "Omar",
       "role": "Koki",
-      "room": 1,
+      "room": 2,
       "color": "#f8fafc"
     },
     {
@@ -35,9 +46,21 @@
     },
     {
       "name": "Rian",
-      "role": "Pelayan",
-      "room": 0,
+      "role": "Kasir",
+      "room": 1,
       "color": "#2563eb"
+    },
+    {
+      "name": "Dewi",
+      "role": "Delivery Order",
+      "room": 3,
+      "color": "#d97706"
+    },
+    {
+      "name": "Budi",
+      "role": "Gudang Bahan",
+      "room": 4,
+      "color": "#475569"
     }
   ]
 }
