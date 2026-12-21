@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "preset": "furniture",
+  "businessName": "Furniture Kayu Jati",
+  "theme": "#92400e",
+  "rooms": [
+    {
+      "name": "Showroom"
+    },
+    {
+      "name": "Bengkel Produksi"
+    },
+    {
+      "name": "Gudang"
+    },
+    {
+      "name": "Kasir"
+    }
+  ],
+  "people": [
+    {
+      "name": "Eko",
+      "role": "Pemilik",
+      "room": 0,
+      "color": "#92400e"
+    },
+    {
+      "name": "Fani",
+      "role": "Penjual",
+      "room": 0,
+      "color": "#db2777"
+    },
+    {
+      "name": "Gilang",
+      "role": "Tukang Kayu",
+      "room": 1,
+      "color": "#059669"
+    },
+    {
+      "name": "Hadi",
+      "role": "Gudang",
+      "room": 2,
+      "color": "#475569"
+    },
+    {
+      "name": "Intan",
+      "role": "Kasir",
+      "room": 3,
+      "color": "#d97706"
+    }
+  ]
+}
