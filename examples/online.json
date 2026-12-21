@@ -19,6 +19,10 @@
     {
       "name": "Packing & Gudang Pengiriman",
       "floor": 3
+    },
+    {
+      "name": "Ruang Terbuka & Coffee Shop",
+      "floor": 1
     }
   ],
   "people": [
@@ -63,6 +67,24 @@
       "role": "Gudang Pengiriman",
       "room": 3,
       "color": "#0ea5e9"
+    },
+    {
+      "name": "Raka",
+      "role": "Barista",
+      "room": 4,
+      "color": "#6b4a2f"
+    },
+    {
+      "name": "Sari",
+      "role": "Pelanggan Ngopi",
+      "room": 4,
+      "color": "#8a6d5a"
+    },
+    {
+      "name": "Bimo",
+      "role": "Pelanggan Ngopi",
+      "room": 4,
+      "color": "#54606e"
     }
   ]
 }
