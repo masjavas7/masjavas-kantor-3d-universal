@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "preset": "umum",
+  "businessName": "Kantor Kita",
+  "theme": "#2563eb",
+  "rooms": [
+    {
+      "name": "Ruang Kerja"
+    },
+    {
+      "name": "Ruang Rapat"
+    },
+    {
+      "name": "Resepsionis"
+    }
+  ],
+  "people": [
+    {
+      "name": "Andi",
+      "role": "Manajer",
+      "room": 0,
+      "color": "#2563eb"
+    },
+    {
+      "name": "Bina",
+      "role": "Admin",
+      "room": 0,
+      "color": "#db2777"
+    },
+    {
+      "name": "Citra",
+      "role": "Keuangan",
+      "room": 0,
+      "color": "#059669"
+    },
+    {
+      "name": "Dodi",
+      "role": "Resepsionis",
+      "room": 2,
+      "color": "#d97706"
+    }
+  ]
+}
