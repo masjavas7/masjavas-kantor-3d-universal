@@ -19,6 +19,10 @@
     {
       "name": "Keuangan & Direksi",
       "floor": 3
+    },
+    {
+      "name": "Ruang Terbuka & Coffee Shop",
+      "floor": 1
     }
   ],
   "people": [
@@ -51,6 +55,24 @@
       "role": "SDM",
       "room": 2,
       "color": "#7c3aed"
+    },
+    {
+      "name": "Dimas",
+      "role": "Barista",
+      "room": 4,
+      "color": "#6b4a2f"
+    },
+    {
+      "name": "Sari",
+      "role": "Pelanggan Ngopi",
+      "room": 4,
+      "color": "#8a6d5a"
+    },
+    {
+      "name": "Bimo",
+      "role": "Pelanggan Ngopi",
+      "room": 4,
+      "color": "#54606e"
     }
   ]
 }
