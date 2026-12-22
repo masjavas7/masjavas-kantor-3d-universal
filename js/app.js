@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from '../vendor/libs/meshopt_decoder.module.js';
 
 // ---------- Preset: identitas bisnis terbaca dari bangunannya ----------
 export const PRESETS = {
@@ -53,7 +55,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.autoUpdate = false; // bayangan pekerja beranimasi diperbarui berkala di tick (hemat GPU)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -268,6 +270,7 @@ function activityOf(role){
   if(r.includes('pemilik')||r.includes('direktur')) return 'walk';
   if(r.includes('melihat')||r.includes('atrium')||r.includes('bawah')) return 'look';
   if(r.includes('lift')) return 'lift';
+  if(r.includes('tangga')) return 'stair';
   return 'idle';
 }
 
@@ -285,8 +288,173 @@ const hash01=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(
 const pulse=(tt,period,duty=.5)=>{const u=((tt%period)+period)%period/period;
   return u<duty?easeInOut(u/duty):easeInOut(1-(u-duty)/(1-duty));};
 
-function makePerson(p,i){
+
+// ---------- Pekerja Rocketbox (Microsoft, MIT) ----------
+// 17 avatar low vendored offline di assets/rocketbox/ (11 Business + 6 profesi),
+// animasi bersama pria/wanita. Figur prosedural lama tetap jadi fallback:
+// tampil duluan, diganti GLB begitu termuat; bila GLB gagal / ?figur=prosedural,
+// prosedural tetap dipakai. Lisensi: THIRD_PARTY_NOTICES.md.
+const RB_DIR = new URL('../assets/rocketbox/', import.meta.url).href;
+const RB_BUSINESS = {
+  female:['Business_Female_01','Business_Female_02','Business_Female_03','Business_Female_04'],
+  male:['Business_Male_01','Business_Male_02','Business_Male_03','Business_Male_04',
+        'Business_Male_05','Business_Male_06','Business_Male_07'],
+};
+const RB_FEMALE_NAMES = new Set(['Bina','Citra','Eka','Sari','Fani','Intan','Sinta','Jihan','Kiki',
+  'Lala','Nadia','Rani','Mira','Nina','Putri','Dewi','Laras','Umi','Maya','Wati','Xena','Zahra','Tamu']);
+const RB_CLIPS = { // aktivitas -> [klip utama, klip selingan?]
+  type:['sit_table_idle'], sew:['sit_table_idle'], coffee:['sit_chair_idle'],
+  saw:['work_table'], chisel:['work_table'], barista:['work_table'], cook:['work_table'],
+  cashier:['talk','listen'], serve:['walk'], carry:['walk'], walk:['walk'], stair:['walk'],
+  phone:['phone_talk','phone_text'], photo:['phone_text'],
+  look:['idle_look_around','idle'], lift:['idle_breathe','listen'],
+  idle:['idle','idle_look_around'],
+};
+const rbEnabled = new URLSearchParams(location.search).get('figur') !== 'prosedural';
+const rbLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const rbAnimCache = {};
+let rbGen = 0, rbCounters = {female:0, male:0};
+let rbStats = {loaded:0, failed:0, pending:0, avatars:{}, clips:{}};
+function rbSexOf(p,i){ return RB_FEMALE_NAMES.has(p.name) ? 'female' : (p.name==='Nama Baru' ? (i%2?'female':'male') : 'male'); }
+function rbAvatarFor(p,i,act){
+  const r=(p.role||'').toLowerCase(), sex=rbSexOf(p,i);
+  if(r.includes('tukang kayu')) return ['Wood_Male_01','male'];
+  if(r.includes('ukir')||r.includes('finishing')) return ['Construction_Male_01','male'];
+  if(r.includes('koki')) return ['Chef_Female_01','female'];
+  if(r.includes('delivery')||r.includes('packing')||r.includes('gudang')||r.includes('pengiriman'))
+    return ['Delivery_Male_01','male'];
+  if(r.includes('pemilik')||r.includes('direktur'))
+    return [sex==='female'?'Pilot_Female_01':'Pilot_Male_01', sex];
+  const pool=RB_BUSINESS[sex], n=rbCounters[sex]++;
+  if(n<pool.length) return [pool[n], sex];
+  // pool bisnis habis (banyak nama sejenis): pakai profesi lain dulu agar tetap beda orang
+  const overflow=sex==='female'?['Pilot_Female_01','Chef_Female_01']
+                               :['Construction_Male_01','Wood_Male_01','Delivery_Male_01'];
+  const k=n-pool.length;
+  return k<overflow.length ? [overflow[k],sex] : [pool[k%pool.length],sex];
+}
+function rbAnims(sex){
+  if(!rbAnimCache[sex])
+    rbAnimCache[sex]=rbLoader.loadAsync(RB_DIR+'rocketbox-anims-'+sex+'.glb')
+      .then(g=>Object.fromEntries(g.animations.map(c=>[c.name,c])));
+  return rbAnimCache[sex];
+}
+function rbInPlace(clip){ // jalan di tempat: bekukan XZ pelvis, grup yang berpindah
+  const c=clip.clone();
+  for(const tr of c.tracks) if(/Pelvis.*\.position$/i.test(tr.name)){
+    const v=tr.values,x0=v[0],z0=v[2];
+    for(let i=0;i<v.length;i+=3){ v[i]=x0; v[i+2]=z0; }
+  }
+  return c;
+}
+function rbDeskProp(themeColor){ // meja+monitor+kursi skala meter untuk pekerja duduk-mengetik
   const g=new THREE.Group();
+  g.add(box(1.35,.05,.62,M.teak,0,.74,.66));
+  for(const [x,z] of [[-.6,.42],[.6,.42],[-.6,.9],[.6,.9]]) g.add(box(.05,.72,.05,M.blackMetal,x,.36,z));
+  g.add(box(.58,.37,.03,M.blackMetal,-.08,1.06,.84));
+  const scr=mesh(new THREE.PlaneGeometry(.52,.31),
+    new THREE.MeshStandardMaterial({map:screenTexture('Kerja',['Dokumen terbuka','Target hari ini ✓'],themeColor),
+      emissive:'#ffffff',emissiveIntensity:.35}),-.08,1.06,.822);
+  scr.rotation.y=Math.PI; g.add(scr);
+  g.add(box(.06,.24,.06,M.blackMetal,-.08,.88,.86));
+  g.add(box(.46,.02,.17,M.blackMetal,-.05,.775,.55));            // keyboard
+  g.add(cyl(.045,.038,.09,M.white,.42,.81,.6,12));               // cangkir
+  g.add(box(.48,.05,.46,mat('#2b3442',.85),0,.46,-.02));         // kursi
+  const bk=box(.48,.56,.05,mat('#2b3442',.85),0,.84,-.28); bk.rotation.x=.08; g.add(bk);
+  g.add(cyl(.03,.03,.44,M.chrome,0,.22,-.02,10));
+  g.add(cyl(.3,.34,.04,M.blackMetal,0,.03,-.02,18));
+  return g;
+}
+async function attachRocketbox(rec){
+  if(!rbEnabled) return;
+  const gen=rbGen, [avatarId,sex]=rbAvatarFor(rec.p,rec.i,rec.act);
+  rbStats.pending++;
+  try{
+    const [anims,gltf]=await Promise.all([rbAnims(sex),
+      rbLoader.loadAsync(RB_DIR+avatarId+'.low.glb')]);
+    if(gen!==rbGen) return; // scene sudah dibangun ulang; buang hasil basi
+    const root=gltf.scene;
+    root.scale.setScalar(1.19); // grup orang diskala .84 oleh pemanggil -> tinggi akhir ~1,7 m
+    const morphs=[], bones={forearm:[],hand:[],finger:[]};
+    root.traverse(o=>{
+      if(o.isMesh){ o.castShadow=true; o.frustumCulled=false;
+        for(const m of (Array.isArray(o.material)?o.material:[o.material]))
+          if(m.transparent){ m.alphaTest=.02; o.renderOrder=2; } // hair cards
+        if(o.morphTargetDictionary) morphs.push(o);
+      }
+      if(o.isBone){
+        if(/Forearm$/.test(o.name)) bones.forearm.push(o);
+        else if(/Hand$/.test(o.name)) bones.hand.push(o);
+        else if(/Finger\d$/.test(o.name)) bones.finger.push({bone:o,base:o.quaternion.clone()});
+      }
+    });
+    rec.g.add(root);
+    if(rec.act==='type'||rec.act==='sew'){
+      const desk=rbDeskProp(rec.p.color); desk.scale.setScalar(1.19); rec.g.add(desk);
+    }
+    const clipNames=RB_CLIPS[rec.act]||RB_CLIPS.idle;
+    const mixer=new THREE.AnimationMixer(root);
+    rec.actions=clipNames.filter(n=>anims[n]).map(n=>{
+      const clip=(n==='walk'||n==='stroll')?rbInPlace(anims[n]):anims[n];
+      const a=mixer.clipAction(clip);
+      a.timeScale=rec.speed*(rec.act==='walk'||rec.act==='carry'||rec.act==='serve'||rec.act==='stair'?1.12:1);
+      return a;
+    });
+    if(!rec.actions.length) throw new Error('klip tidak ada: '+clipNames.join(','));
+    rec.actionIdx=0;
+    const first=rec.actions[0];
+    first.time=(hash01(rec.i+7)*first.getClip().duration)%first.getClip().duration; // fase beda per orang
+    first.play();
+    rec.cycleEvery=8+hash01(rec.i+21)*5; rec.cycleT=hash01(rec.i+31)*rec.cycleEvery;
+    rec.mixer=mixer; rec.rbRoot=root; rec.morphs=morphs; rec.bones=bones;
+    rec.avatarId=avatarId; rec.clipName=clipNames[0];
+    if(rec.body) rec.body.visible=false;                       // prosedural jadi fallback saja
+    rec.g.traverse(o=>{ if(o.userData.rbProp) o.visible=false; });
+    rbStats.loaded++; rbStats.avatars[avatarId]=(rbStats.avatars[avatarId]||0)+1;
+    rbStats.clips[rec.clipName]=(rbStats.clips[rec.clipName]||0)+1;
+  }catch(err){
+    if(gen===rbGen){ rbStats.failed++; console.warn('Rocketbox gagal, pakai figur prosedural:',avatarId,err); }
+  }finally{ if(gen===rbGen) rbStats.pending--; }
+}
+function rbSetMorph(rec,name,value){
+  for(const o of rec.morphs){ const i=o.morphTargetDictionary[name];
+    if(i!==undefined) o.morphTargetInfluences[i]=value; }
+}
+function rbUpdate(rec,t,dt){
+  // selingan klip (bicara<->mendengar, telepon<->ketik, idle<->tengok) crossfade halus
+  if(rec.actions?.length>1){
+    rec.cycleT+=dt;
+    if(rec.cycleT>=rec.cycleEvery){
+      rec.cycleT=0;
+      const from=rec.actions[rec.actionIdx];
+      rec.actionIdx=(rec.actionIdx+1)%rec.actions.length;
+      const to=rec.actions[rec.actionIdx];
+      to.reset().setEffectiveWeight(1).play(); from.crossFadeTo(to,.7,false);
+    }
+  }
+  rec.mixer.update(dt);
+  // kedip + senyum tipis berkala, sesudah mixer agar tidak ditimpa trek wajah klip
+  const cyc=(t+rec.phase*3)%(rec.blink||3.4);
+  const lid=cyc<.16?Math.sin(cyc/.16*Math.PI):0;
+  rbSetMorph(rec,'AK_09_EyeBlinkLeft',lid); rbSetMorph(rec,'AK_10_EyeBlinkRight',lid);
+  const smile=.22+.16*Math.sin(t*.45+rec.phase);
+  rbSetMorph(rec,'AK_44_MouthSmileLeft',smile); rbSetMorph(rec,'AK_45_MouthSmileRight',smile);
+  if(rec.act==='talk'||rec.clipName==='talk')
+    rbSetMorph(rec,'AK_25_JawOpen',Math.max(0,Math.sin(t*6.2+rec.phase*4))*.14);
+  // gerakan ketik prosedural: lengan bawah + tangan + jari, ritme beda per orang
+  if(rec.act==='type'||rec.act==='sew'){
+    const f=(rec.act==='sew'?3.4:6.1)*rec.speed, tt=t*f+rec.phase*5;
+    rec.bones.forearm.forEach((b,k)=>{ b.rotation.x+=Math.sin(tt+k*Math.PI)*.045; });
+    rec.bones.hand.forEach((b,k)=>{ b.rotation.x+=Math.cos(tt*1.31+k*Math.PI)*.07; });
+    rec.bones.finger.forEach(({bone,base},k)=>{
+      bone.quaternion.copy(base);
+      bone.rotateX(Math.max(0,Math.sin(tt*1.7+k*1.93))*.38);
+    });
+  }
+}
+
+function makePerson(p,i){
+  const g=new THREE.Group(); const body=new THREE.Group(); g.add(body);
   const shirtC=new THREE.Color(p.color); shirtC.offsetHSL(0,-.30,-.03);
   const shirt=mat('#'+shirtC.getHexString(),.8), pants=mat(['#26303e','#3b2f2a','#1f2937','#374151'][i%4],.85);
   const skin=mat(SKIN[i%5],.55), hairM=mat(HAIR[i%5],.9);
@@ -300,7 +468,7 @@ function makePerson(p,i){
     const knee=new THREE.Group(); knee.position.y=-.44; leg.add(knee);
     knee.add(cyl(.062,.052,.4,pants,0,-.2,0,10));
     knee.add(box(.12,.07,.29,M.blackMetal,0,-.415,.05));
-    g.add(leg); legs.push(leg); knees.push(knee);
+    body.add(leg); legs.push(leg); knees.push(knee);
     // Lengan dua segmen: lengan atas (baju) + siku + lengan bawah (kulit/baju)
     const arm=new THREE.Group(); arm.position.set(sd*.315,1.47,0);
     arm.add(cyl(.062,.055,.34,shirt,0,-.17,0,10));
@@ -308,9 +476,9 @@ function makePerson(p,i){
     elbow.add(cyl(.048,.042,.3,skin,0,-.15,0,10));
     elbow.add(sph(.058,skin,0,-.33,0));
     arm.rotation.z=sd*.12; elbow.rotation.x=-.18;
-    g.add(arm); arms.push(arm); elbows.push(elbow);
+    body.add(arm); arms.push(arm); elbows.push(elbow);
   }
-  const torsoG=new THREE.Group(); torsoG.position.y=.86; g.add(torsoG);
+  const torsoG=new THREE.Group(); torsoG.position.y=.86; body.add(torsoG);
   const torso=cyl(.215,.27,.72,shirt,0,.35,0,18); torso.scale.z=.76; torsoG.add(torso);
   const sh=sph(.24,shirt,0,.66,0); sh.scale.set(1.28,.52,.78); torsoG.add(sh);
   // Rupa profesional: rompi/vest depan + kerah + ikat pinggang
@@ -329,17 +497,22 @@ function makePerson(p,i){
   }
   const blob=mesh(new THREE.CircleGeometry(.4,20),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.2,depthWrite:false}),0,.015,0);
   blob.rotation.x=-Math.PI/2; blob.castShadow=false; blob.receiveShadow=false; g.add(blob);
-  const tag=labelSprite(p.name,{size:40,scale:.82}); tag.position.y=2.42; g.add(tag);
+  const ring=mesh(new THREE.RingGeometry(.42,.53,28),
+    new THREE.MeshBasicMaterial({color:p.color,transparent:true,opacity:.6,depthWrite:false}),0,.012,0);
+  ring.rotation.x=-Math.PI/2; ring.castShadow=false; ring.receiveShadow=false; g.add(ring);
+  const tagC=new THREE.Color(p.color); tagC.offsetHSL(0,0,-.18);
+  const tag=labelSprite(p.name,{size:40,scale:.82,bg:'#'+tagC.getHexString()}); tag.position.y=2.42; g.add(tag);
   const role=labelSprite(p.role,{size:29,bg:'rgba(255,255,255,.92)',fg:'#1e293b',scale:.58}); role.position.y=2.12; g.add(role);
   const act=activityOf(p.role);
   if(act==='carry'){
-    const bx=box(.52,.42,.42,mat('#c68b4e',.9),0,1.04,.42); g.add(bx);
-    g.add(box(.54,.04,.16,mat('#8a5a24',.9),0,1.26,.42));
+    const bx=box(.52,.42,.42,mat('#c68b4e',.9),0,1.04,.42); bx.userData.rbProp=true; g.add(bx);
+    const lid2=box(.54,.04,.16,mat('#8a5a24',.9),0,1.26,.42); lid2.userData.rbProp=true; g.add(lid2);
   }
-  if(act==='phone') g.add(box(.05,.16,.02,M.blackMetal,.27,1.72,.1));
-  if(act==='photo') g.add(box(.24,.15,.12,M.blackMetal,0,1.66,.28));
-  animated.push({g,phase:i*1.37,act,arms,legs,elbows,knees,eyes,head:headG,torso:torsoG,
-    baseX:null,baseZ:null,baseRot:0,speed:.86+hash01(i+3)*.32,blink:2.4+hash01(i+11)*2.2,headLag:0});
+  if(act==='phone'){ const ph=box(.05,.16,.02,M.blackMetal,.27,1.72,.1); ph.userData.rbProp=true; g.add(ph); }
+  if(act==='photo'){ const cm=box(.24,.15,.12,M.blackMetal,0,1.66,.28); cm.userData.rbProp=true; g.add(cm); }
+  const rec={g,body,p,i,phase:i*1.37,act,arms,legs,elbows,knees,eyes,head:headG,torso:torsoG,
+    baseX:null,baseZ:null,baseRot:0,speed:.86+hash01(i+3)*.32,blink:2.4+hash01(i+11)*2.2,headLag:0};
+  animated.push(rec); attachRocketbox(rec);
   return g;
 }
 function makeChair(cushion='#2b3442',frame=M.teakDark){
@@ -439,23 +612,24 @@ function pendant(x,y,z,shade='#171a1f'){
 
 
 function makeSeatedPerson(p,i){
-  const g=new THREE.Group(); const arms=[],elbows=[],eyes=[];
+  const g=new THREE.Group(); const body=new THREE.Group(); g.add(body);
+  const arms=[],elbows=[],eyes=[];
   const shirtC=new THREE.Color(p.color); shirtC.offsetHSL(0,-.30,-.03);
   const shirt=mat('#'+shirtC.getHexString(),.82), pants=mat('#2c333e',.85), skin=mat(SKIN[i%5],.6);
   const chair=makeWoodChair('#7a5a3c'); g.add(chair);
   for(const sd of [-1,1]){
-    const thigh=cyl(.085,.075,.46,pants,sd*.13,.5,.24,10); thigh.rotation.x=Math.PI/2.15; g.add(thigh);
-    g.add(cyl(.07,.06,.46,pants,sd*.13,.24,.44,10));
-    g.add(box(.13,.07,.3,M.blackMetal,sd*.13,.035,.52));
+    const thigh=cyl(.085,.075,.46,pants,sd*.13,.5,.24,10); thigh.rotation.x=Math.PI/2.15; body.add(thigh);
+    body.add(cyl(.07,.06,.46,pants,sd*.13,.24,.44,10));
+    body.add(box(.13,.07,.3,M.blackMetal,sd*.13,.035,.52));
     const arm=new THREE.Group(); arm.position.set(sd*.315,1.26,.05);
     arm.add(cyl(.06,.052,.3,shirt,0,-.15,0,10));
     const elbow=new THREE.Group(); elbow.position.y=-.3; arm.add(elbow);
     elbow.add(cyl(.047,.041,.27,skin,0,-.135,0,10));
     elbow.add(sph(.056,skin,0,-.3,0));
     arm.rotation.x=.55; arm.rotation.z=sd*.14; elbow.rotation.x=-.5;
-    g.add(arm); arms.push(arm); elbows.push(elbow);
+    body.add(arm); arms.push(arm); elbows.push(elbow);
   }
-  const torsoG=new THREE.Group(); torsoG.position.set(0,.62,.02); torsoG.rotation.x=.06; g.add(torsoG);
+  const torsoG=new THREE.Group(); torsoG.position.set(0,.62,.02); torsoG.rotation.x=.06; body.add(torsoG);
   const torso=cyl(.215,.27,.7,shirt,0,.36,0,18); torso.scale.z=.76; torsoG.add(torso);
   const sh=sph(.24,shirt,0,.67,0); sh.scale.set(1.28,.52,.78); torsoG.add(sh);
   const vestC=new THREE.Color(p.color); vestC.offsetHSL(0,-.15,-.22);
@@ -468,10 +642,15 @@ function makeSeatedPerson(p,i){
   for(const sd of [-1,1]){ const eye=sph(.021,M.blackMetal,sd*.072,.26,.185); eye.castShadow=false; headG.add(eye); eyes.push(eye); }
   const blob=mesh(new THREE.CircleGeometry(.45,20),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.2,depthWrite:false}),0,.015,.1);
   blob.rotation.x=-Math.PI/2; blob.castShadow=false; g.add(blob);
-  const tag=labelSprite(p.name,{size:40,scale:.8}); tag.position.y=2.28; g.add(tag);
+  const ring=mesh(new THREE.RingGeometry(.44,.55,28),
+    new THREE.MeshBasicMaterial({color:p.color,transparent:true,opacity:.6,depthWrite:false}),0,.012,.1);
+  ring.rotation.x=-Math.PI/2; ring.castShadow=false; ring.receiveShadow=false; g.add(ring);
+  const tagC=new THREE.Color(p.color); tagC.offsetHSL(0,0,-.18);
+  const tag=labelSprite(p.name,{size:40,scale:.8,bg:'#'+tagC.getHexString()}); tag.position.y=2.28; g.add(tag);
   const role=labelSprite(p.role,{size:29,bg:'rgba(255,255,255,.92)',fg:'#1e293b',scale:.56}); role.position.y=1.98; g.add(role);
   const cup=cyl(.05,.04,.09,M.white,0,-.34,.05,12); elbows[1].add(cup);
-  animated.push({g,phase:i*1.37,act:'coffee',arms,legs:[],elbows,knees:[],eyes,head:headG,torso:torsoG,baseX:null,baseZ:null,baseRot:0,speed:.86+hash01(i+3)*.32,blink:2.4+hash01(i+11)*2.2,headLag:0});
+  const rec={g,body,p,i,phase:i*1.37,act:'coffee',arms,legs:[],elbows,knees:[],eyes,head:headG,torso:torsoG,baseX:null,baseZ:null,baseRot:0,speed:.86+hash01(i+3)*.32,blink:2.4+hash01(i+11)*2.2,headLag:0};
+  animated.push(rec); attachRocketbox(rec);
   return g;
 }
 function coffeeShopProps(theme){
@@ -921,6 +1100,8 @@ function rebuild(){
   if(world){ scene.remove(world); world.traverse(o=>{ o.geometry?.dispose?.();
     if(o.material?.map && !Object.values(M).includes(o.material)) o.material.map.dispose?.(); }); }
   animated.length=0; liftCabin=null; holo=null;
+  rbGen++; rbCounters={female:0,male:0};
+  rbStats={loaded:0,failed:0,pending:0,avatars:{},clips:{}};
   world=new THREE.Group(); scene.add(world);
   floorGroups={}; roofGroup=new THREE.Group();
   const kind=PRESETS[config.preset]?.props||'umum';
@@ -1075,7 +1256,7 @@ function rebuild(){
   }
   const stairWalker=makePerson({name:'Staf',role:'Naik Tangga',color:'#7a5c48'},5);
   stairWalker.scale.setScalar(.84); world.add(stairWalker);
-  const swRec=animated[animated.length-1]; if(swRec) swRec.act='stair';
+  const swRec=animated[animated.length-1]; if(swRec) swRec.act='stair'; // klip walk sama dgn act awalnya
   const voidRail=cyl(.035,.035,8.6,M.teakDark,VOID.x0-.15,FH+1.15,.8,8);
   voidRail.rotation.x=1.08; world.add(voidRail);
   // Atap lengkung organik + rooftop garden + panel surya + signage
@@ -1422,41 +1603,43 @@ function tick(){
         default: break;
       }
     }
+    if(a.mixer) rbUpdate(a,t,dt); // avatar Rocketbox: klip + morph + ketik prosedural
     // Terapkan pose dengan damping (follow-through: kepala lebih lambat dari badan)
     const R=11;
-    if(a.arms?.length){
+    if(!a.mixer && a.arms?.length){
       const [aL,aR]=a.arms;
       aL.rotation.x=damp(aL.rotation.x,P.aLx,R,dt); aL.rotation.z=damp(aL.rotation.z,P.aLz,R,dt);
       aR.rotation.x=damp(aR.rotation.x,P.aRx,R,dt); aR.rotation.z=damp(aR.rotation.z,P.aRz,R,dt);
       if(a.elbows?.length){ a.elbows[0].rotation.x=damp(a.elbows[0].rotation.x,P.eL,R,dt);
         a.elbows[1].rotation.x=damp(a.elbows[1].rotation.x,P.eR,R,dt); }
     }
-    if(a.legs?.length){
+    if(!a.mixer && a.legs?.length){
       a.legs[0].rotation.x=damp(a.legs[0].rotation.x,P.lL,14,dt);
       a.legs[1].rotation.x=damp(a.legs[1].rotation.x,P.lR,14,dt);
       if(a.knees?.length){ a.knees[0].rotation.x=damp(a.knees[0].rotation.x,P.kL,14,dt);
         a.knees[1].rotation.x=damp(a.knees[1].rotation.x,P.kR,14,dt); }
     }
-    if(a.torso){
+    if(!a.mixer && a.torso){
       a.torso.rotation.x=damp(a.torso.rotation.x,P.tx,7,dt);
       a.torso.rotation.y=damp(a.torso.rotation.y,P.ty,7,dt);
       a.torso.rotation.z=damp(a.torso.rotation.z,P.lean,7,dt);
       const br=1+Math.sin(tt*1.5)*.012;               // napas
       a.torso.scale.set(br,1,br);
     }
-    if(a.head){
+    if(!a.mixer && a.head){
       a.headLag=damp(a.headLag,P.hy,4.5,dt);           // kepala menyusul (follow-through)
       a.head.rotation.y=a.headLag;
       a.head.rotation.x=damp(a.head.rotation.x,P.hx,6,dt);
       a.head.rotation.z=damp(a.head.rotation.z,-P.lean*.7,6,dt);
     }
-    if(a.eyes?.length){                                 // kedip berkala halus
+    if(!a.mixer && a.eyes?.length){                                 // kedip berkala halus
       const cyc=(t+ph*3)%(a.blink||3.4);
       const lid=cyc<.16?1-Math.sin(cyc/.16*Math.PI)*.88:1;
       for(const e of a.eyes) e.scale.y=Math.max(.12,lid);
     }
     a.g.position.y=baseY+P.bob;
   }
+  if(t-(tick._shadowT||0)>.12){ tick._shadowT=t; renderer.shadowMap.needsUpdate=true; }
   if(liftCabin) liftCabin.position.y=.15+easeInOut(Math.sin(t*.3)*.5+.5)*(FH*2);
   if(holo){ holo.position.y=1.95+Math.sin(t*1.2)*.06; holo.rotation.y=.5+Math.sin(t*.55)*.13; }
   if(tour){ cam.theta+=dt*.21; cam.phi=1.0+Math.sin(t*.33)*.13; camGoal=null; applyCam(); }
@@ -1473,4 +1656,5 @@ function tick(){
 }
 applyCam(); rebuild(); renderPanel(); syncToolbar(); tick();
 window.__kantor3d={PRESETS,presetConfig,animated,get config(){return config},get floorMode(){return floorMode},
-  get lightMode(){return lightMode},renderer,scene,floorGroups:()=>floorGroups};
+  get lightMode(){return lightMode},renderer,scene,camera,cam,applyCam,
+  get rbStats(){return rbStats},get camGoal(){return camGoal},set camGoal(v){camGoal=v},floorGroups:()=>floorGroups};

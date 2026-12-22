@@ -1,0 +1,163 @@
+{
+ "source": "ch-bas/rocketbox-threejs v0.2.1 (konversi Microsoft Rocketbox, MIT)",
+ "level": "low",
+ "avatars": [
+  {
+   "id": "Business_Female_01",
+   "gender": "female",
+   "profession": "Business",
+   "file": "Business_Female_01.low.glb",
+   "bytes": 556556,
+   "sha256": "948c36dfad756b37e277226f021cda5db4b6f11079ad32eaae33c132da1a4b2c",
+   "triangles": 5262
+  },
+  {
+   "id": "Business_Female_02",
+   "gender": "female",
+   "profession": "Business",
+   "file": "Business_Female_02.low.glb",
+   "bytes": 695264,
+   "sha256": "8d4f6053b574ebb9ae726ba69b4940b426d5bb5275e9317dc325ece2f3ef90a5",
+   "triangles": 5496
+  },
+  {
+   "id": "Business_Female_03",
+   "gender": "female",
+   "profession": "Business",
+   "file": "Business_Female_03.low.glb",
+   "bytes": 475972,
+   "sha256": "d319968ee855316979fd0757d09183fd289f379c84e149bcb03025a6cff8c7c8",
+   "triangles": 4887
+  },
+  {
+   "id": "Business_Female_04",
+   "gender": "female",
+   "profession": "Business",
+   "file": "Business_Female_04.low.glb",
+   "bytes": 478096,
+   "sha256": "6be26144874b19e0f7622e2a72ecab437bfec15057d298c829d9cb39ea3abd8d",
+   "triangles": 4885
+  },
+  {
+   "id": "Business_Male_01",
+   "gender": "male",
+   "profession": "Business",
+   "file": "Business_Male_01.low.glb",
+   "bytes": 491168,
+   "sha256": "4d1cdd24ac343f84fde75756c8fb97e9cb88b4c3562ecb61217f1fa44b8e406d",
+   "triangles": 4581
+  },
+  {
+   "id": "Business_Male_02",
+   "gender": "male",
+   "profession": "Business",
+   "file": "Business_Male_02.low.glb",
+   "bytes": 449492,
+   "sha256": "152e3307c963a55e3b443a52a198af12d5bf31346cfe5185ac954b1fab89a20e",
+   "triangles": 4345
+  },
+  {
+   "id": "Business_Male_03",
+   "gender": "male",
+   "profession": "Business",
+   "file": "Business_Male_03.low.glb",
+   "bytes": 511484,
+   "sha256": "a5e0517e1bc8d92127bbd2afddf43aedd7b0a75aa1ed652842ea583338d020fa",
+   "triangles": 4719
+  },
+  {
+   "id": "Business_Male_04",
+   "gender": "male",
+   "profession": "Business",
+   "file": "Business_Male_04.low.glb",
+   "bytes": 382216,
+   "sha256": "f03918ba6cd22f4e9332f5ddc4ec36ed6f12d7c28a64e87272ef2ab5e04d9bcb",
+   "triangles": 4268
+  },
+  {
+   "id": "Business_Male_05",
+   "gender": "male",
+   "profession": "Business",
+   "file": "Business_Male_05.low.glb",
+   "bytes": 391152,
+   "sha256": "d2c31ba25f9725a1e4f05273e44849782f2f5e552484e17dd2b881be9b28b0af",
+   "triangles": 4216
+  },
+  {
+   "id": "Business_Male_06",
+   "gender": "male",
+   "profession": "Business",
+   "file": "Business_Male_06.low.glb",
+   "bytes": 378144,
+   "sha256": "c90ad86fbc056b2aa4068aa6b50691e2b319e9836e52f929f123a1e3ef0b375b",
+   "triangles": 3992
+  },
+  {
+   "id": "Business_Male_07",
+   "gender": "male",
+   "profession": "Business",
+   "file": "Business_Male_07.low.glb",
+   "bytes": 469468,
+   "sha256": "5572da7dca4debd2097048afa733669b1eca4db896e8e261ee33705003c98732",
+   "triangles": 4145
+  },
+  {
+   "id": "Chef_Female_01",
+   "gender": "female",
+   "profession": "Chef",
+   "file": "Chef_Female_01.low.glb",
+   "bytes": 409708,
+   "sha256": "121f597c1407622afd16939e1fb796116e3d75daeee7f075d9a752fcaa9ed7b5",
+   "triangles": 4104
+  },
+  {
+   "id": "Wood_Male_01",
+   "gender": "male",
+   "profession": "Wood",
+   "file": "Wood_Male_01.low.glb",
+   "bytes": 430432,
+   "sha256": "cd1bc9696844c3ef93c41bd494dc441f3846438df3584ce2f7a9d166e00693e9",
+   "triangles": 4160
+  },
+  {
+   "id": "Construction_Male_01",
+   "gender": "male",
+   "profession": "Construction",
+   "file": "Construction_Male_01.low.glb",
+   "bytes": 739424,
+   "sha256": "fc00d9fddd51f5869b1e8be84f3ea4ddaa33363ea2aa65d705f92c50ddec727f",
+   "triangles": 6990
+  },
+  {
+   "id": "Delivery_Male_01",
+   "gender": "male",
+   "profession": "Delivery",
+   "file": "Delivery_Male_01.low.glb",
+   "bytes": 462252,
+   "sha256": "bc8e178943c71c9f4bb7e70f48e19990e88eae487962a01fe5dc04aab86980d1",
+   "triangles": 4028
+  },
+  {
+   "id": "Pilot_Female_01",
+   "gender": "female",
+   "profession": "Pilot",
+   "file": "Pilot_Female_01.low.glb",
+   "bytes": 459920,
+   "sha256": "523d85fe3a918936c97e6963b55446be197d6e5981148fcb546ca3537149c148",
+   "triangles": 4904
+  },
+  {
+   "id": "Pilot_Male_01",
+   "gender": "male",
+   "profession": "Pilot",
+   "file": "Pilot_Male_01.low.glb",
+   "bytes": 384948,
+   "sha256": "a46ff5b84b415645a20189c2da46786830f5857c861370d249ab5d456c244088",
+   "triangles": 4585
+  }
+ ],
+ "animations": [
+  "rocketbox-anims-female.glb",
+  "rocketbox-anims-male.glb"
+ ]
+}
