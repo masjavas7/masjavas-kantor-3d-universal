@@ -270,42 +270,76 @@ function activityOf(role){
   if(r.includes('lift')) return 'lift';
   return 'idle';
 }
+
+// ---------- Animasi pekerja halus (prinsip masjavas-animasi-cerita) ----------
+// Easing + damping: pose dihitung sebagai target, lalu sendi mengejar target
+// secara eksponensial per frame -> tidak ada gerakan patah/linear.
+const smooth01=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+const easeInOut=x=>smooth01(x);
+const damp=(cur,target,rate,dt)=>cur+(target-cur)*(1-Math.exp(-rate*dt));
+const dampAngle=(cur,target,rate,dt)=>{let d=(target-cur)%(Math.PI*2);
+  if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2;
+  return cur+d*(1-Math.exp(-rate*dt));};
+const hash01=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+// Pulsa halus 0..1..0 untuk sip/telepon: naik-turun ber-easing, bukan sinus kasar
+const pulse=(tt,period,duty=.5)=>{const u=((tt%period)+period)%period/period;
+  return u<duty?easeInOut(u/duty):easeInOut(1-(u-duty)/(1-duty));};
+
 function makePerson(p,i){
   const g=new THREE.Group();
-  const shirtC=new THREE.Color(p.color); shirtC.offsetHSL(0,-.28,-.04);
-  const shirt=mat('#'+shirtC.getHexString(),.82), pants=mat(['#26303e','#3b2f2a','#1f2937','#374151'][i%4],.85);
-  const skin=mat(SKIN[i%5],.6);
-  const legs=[],arms=[];
+  const shirtC=new THREE.Color(p.color); shirtC.offsetHSL(0,-.30,-.03);
+  const shirt=mat('#'+shirtC.getHexString(),.8), pants=mat(['#26303e','#3b2f2a','#1f2937','#374151'][i%4],.85);
+  const skin=mat(SKIN[i%5],.55), hairM=mat(HAIR[i%5],.9);
+  const vestC=new THREE.Color(p.color); vestC.offsetHSL(0,-.15,-.22);
+  const vest=mat('#'+vestC.getHexString(),.85);
+  const legs=[],arms=[],elbows=[],knees=[],eyes=[];
   for(const sd of [-1,1]){
-    const leg=new THREE.Group(); leg.position.set(sd*.13,.82,0);
-    leg.add(cyl(.085,.07,.78,pants,0,-.4,0,10));
-    leg.add(box(.13,.07,.3,M.blackMetal,0,-.785,.05));
-    g.add(leg); legs.push(leg);
-    const arm=new THREE.Group(); arm.position.set(sd*.34,1.46,0);
-    arm.add(cyl(.06,.05,.66,shirt,0,-.3,0,10));
-    arm.add(sph(.065,skin,0,-.66,0));
-    arm.rotation.z=sd*.14; g.add(arm); arms.push(arm);
+    // Kaki dua segmen: paha + betis (lutut) + sepatu
+    const leg=new THREE.Group(); leg.position.set(sd*.12,.86,0);
+    leg.add(cyl(.082,.068,.44,pants,0,-.22,0,10));
+    const knee=new THREE.Group(); knee.position.y=-.44; leg.add(knee);
+    knee.add(cyl(.062,.052,.4,pants,0,-.2,0,10));
+    knee.add(box(.12,.07,.29,M.blackMetal,0,-.415,.05));
+    g.add(leg); legs.push(leg); knees.push(knee);
+    // Lengan dua segmen: lengan atas (baju) + siku + lengan bawah (kulit/baju)
+    const arm=new THREE.Group(); arm.position.set(sd*.315,1.47,0);
+    arm.add(cyl(.062,.055,.34,shirt,0,-.17,0,10));
+    const elbow=new THREE.Group(); elbow.position.y=-.34; arm.add(elbow);
+    elbow.add(cyl(.048,.042,.3,skin,0,-.15,0,10));
+    elbow.add(sph(.058,skin,0,-.33,0));
+    arm.rotation.z=sd*.12; elbow.rotation.x=-.18;
+    g.add(arm); arms.push(arm); elbows.push(elbow);
   }
-  const torsoG=new THREE.Group(); torsoG.position.y=.82; g.add(torsoG);
-  const torso=cyl(.24,.3,.78,shirt,0,.36,0,18); torso.scale.z=.78; torsoG.add(torso);
-  const sh=sph(.27,shirt,0,.7,0); sh.scale.set(1.25,.55,.8); torsoG.add(sh);
-  const headG=new THREE.Group(); headG.position.y=.82; torsoG.add(headG);
-  headG.add(cyl(.07,.08,.14,skin,0,.02,0,10));
-  headG.add(sph(.24,skin,0,.28,0));
-  headG.add(mesh(new THREE.SphereGeometry(.255,22,14,0,Math.PI*2,0,Math.PI*.58),mat(HAIR[i%5],.92),0,.32,-.015));
-  if(i%3===1) headG.add(sph(.11,mat(HAIR[i%5],.92),0,.46,-.2));
-  const blob=mesh(new THREE.CircleGeometry(.42,20),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.22,depthWrite:false}),0,.015,0);
+  const torsoG=new THREE.Group(); torsoG.position.y=.86; g.add(torsoG);
+  const torso=cyl(.215,.27,.72,shirt,0,.35,0,18); torso.scale.z=.76; torsoG.add(torso);
+  const sh=sph(.24,shirt,0,.66,0); sh.scale.set(1.28,.52,.78); torsoG.add(sh);
+  // Rupa profesional: rompi/vest depan + kerah + ikat pinggang
+  const vestMesh=box(.34,.5,.05,vest,0,.36,.185); vestMesh.rotation.x=.04; torsoG.add(vestMesh);
+  torsoG.add(cyl(.13,.16,.09,vest,0,.72,0,14));                    // kerah
+  torsoG.add(cyl(.275,.285,.07,M.blackMetal,0,.02,0,18));          // belt
+  const headG=new THREE.Group(); headG.position.y=.78; torsoG.add(headG);
+  headG.add(cyl(.06,.07,.13,skin,0,.0,0,10));
+  const skull=sph(.205,skin,0,.24,0); skull.scale.set(.92,1.05,.96); headG.add(skull);
+  headG.add(mesh(new THREE.SphereGeometry(.218,22,14,0,Math.PI*2,0,Math.PI*.56),hairM,0,.285,-.02));
+  if(i%3===1) headG.add(sph(.095,hairM,0,.42,-.17));               // sanggul
+  if(i%4===2){ const back=sph(.16,hairM,0,.12,-.15); back.scale.set(.85,1.5,.6); headG.add(back); } // rambut panjang
+  for(const sd of [-1,1]){                                          // mata (kedip)
+    const eye=sph(.021,M.blackMetal,sd*.072,.26,.185); eye.castShadow=false;
+    headG.add(eye); eyes.push(eye);
+  }
+  const blob=mesh(new THREE.CircleGeometry(.4,20),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.2,depthWrite:false}),0,.015,0);
   blob.rotation.x=-Math.PI/2; blob.castShadow=false; blob.receiveShadow=false; g.add(blob);
-  const tag=labelSprite(p.name,{size:40,scale:.82}); tag.position.y=2.52; g.add(tag);
-  const role=labelSprite(p.role,{size:29,bg:'rgba(255,255,255,.92)',fg:'#1e293b',scale:.58}); role.position.y=2.2; g.add(role);
+  const tag=labelSprite(p.name,{size:40,scale:.82}); tag.position.y=2.42; g.add(tag);
+  const role=labelSprite(p.role,{size:29,bg:'rgba(255,255,255,.92)',fg:'#1e293b',scale:.58}); role.position.y=2.12; g.add(role);
   const act=activityOf(p.role);
   if(act==='carry'){
-    const bx=box(.52,.42,.42,mat('#c68b4e',.9),0,1.02,.42); g.add(bx);
-    g.add(box(.54,.04,.16,mat('#8a5a24',.9),0,1.24,.42));
+    const bx=box(.52,.42,.42,mat('#c68b4e',.9),0,1.04,.42); g.add(bx);
+    g.add(box(.54,.04,.16,mat('#8a5a24',.9),0,1.26,.42));
   }
-  if(act==='phone') g.add(box(.05,.16,.02,M.blackMetal,.3,1.78,.12));
-  if(act==='photo') g.add(box(.24,.15,.12,M.blackMetal,0,1.72,.3));
-  animated.push({g,phase:i*1.37,act,arms,legs,head:headG,torso:torsoG,baseX:null,baseZ:null,baseRot:0});
+  if(act==='phone') g.add(box(.05,.16,.02,M.blackMetal,.27,1.72,.1));
+  if(act==='photo') g.add(box(.24,.15,.12,M.blackMetal,0,1.66,.28));
+  animated.push({g,phase:i*1.37,act,arms,legs,elbows,knees,eyes,head:headG,torso:torsoG,
+    baseX:null,baseZ:null,baseRot:0,speed:.86+hash01(i+3)*.32,blink:2.4+hash01(i+11)*2.2,headLag:0});
   return g;
 }
 function makeChair(cushion='#2b3442',frame=M.teakDark){
@@ -405,30 +439,39 @@ function pendant(x,y,z,shade='#171a1f'){
 
 
 function makeSeatedPerson(p,i){
-  const g=new THREE.Group(); const arms=[];
-  const shirtC=new THREE.Color(p.color); shirtC.offsetHSL(0,-.28,-.04);
+  const g=new THREE.Group(); const arms=[],elbows=[],eyes=[];
+  const shirtC=new THREE.Color(p.color); shirtC.offsetHSL(0,-.30,-.03);
   const shirt=mat('#'+shirtC.getHexString(),.82), pants=mat('#2c333e',.85), skin=mat(SKIN[i%5],.6);
   const chair=makeWoodChair('#7a5a3c'); g.add(chair);
   for(const sd of [-1,1]){
     const thigh=cyl(.085,.075,.46,pants,sd*.13,.5,.24,10); thigh.rotation.x=Math.PI/2.15; g.add(thigh);
     g.add(cyl(.07,.06,.46,pants,sd*.13,.24,.44,10));
     g.add(box(.13,.07,.3,M.blackMetal,sd*.13,.035,.52));
-    const arm=new THREE.Group(); arm.position.set(sd*.34,1.24,.05);
-    arm.add(cyl(.058,.048,.52,shirt,0,-.24,0,10));
-    arm.add(sph(.06,skin,0,-.52,0));
-    arm.rotation.x=.8; arm.rotation.z=sd*.15; g.add(arm); arms.push(arm);
+    const arm=new THREE.Group(); arm.position.set(sd*.315,1.26,.05);
+    arm.add(cyl(.06,.052,.3,shirt,0,-.15,0,10));
+    const elbow=new THREE.Group(); elbow.position.y=-.3; arm.add(elbow);
+    elbow.add(cyl(.047,.041,.27,skin,0,-.135,0,10));
+    elbow.add(sph(.056,skin,0,-.3,0));
+    arm.rotation.x=.55; arm.rotation.z=sd*.14; elbow.rotation.x=-.5;
+    g.add(arm); arms.push(arm); elbows.push(elbow);
   }
-  const torso=cyl(.24,.3,.72,shirt,0,.98,.02,18); torso.scale.z=.78; torso.rotation.x=.07; g.add(torso);
-  const sh=sph(.27,shirt,0,1.3,.05); sh.scale.set(1.25,.55,.8); g.add(sh);
-  g.add(cyl(.07,.08,.14,skin,0,1.42,.06,10));
-  g.add(sph(.24,skin,0,1.68,.07));
-  g.add(mesh(new THREE.SphereGeometry(.255,22,14,0,Math.PI*2,0,Math.PI*.58),mat(HAIR[i%5],.92),0,1.72,.05));
+  const torsoG=new THREE.Group(); torsoG.position.set(0,.62,.02); torsoG.rotation.x=.06; g.add(torsoG);
+  const torso=cyl(.215,.27,.7,shirt,0,.36,0,18); torso.scale.z=.76; torsoG.add(torso);
+  const sh=sph(.24,shirt,0,.67,0); sh.scale.set(1.28,.52,.78); torsoG.add(sh);
+  const vestC=new THREE.Color(p.color); vestC.offsetHSL(0,-.15,-.22);
+  torsoG.add(box(.34,.48,.05,mat('#'+vestC.getHexString(),.85),0,.37,.185));
+  const headG=new THREE.Group(); headG.position.set(0,.78,.03); torsoG.add(headG);
+  headG.add(cyl(.06,.07,.13,skin,0,0,0,10));
+  const skull=sph(.205,skin,0,.24,0); skull.scale.set(.92,1.05,.96); headG.add(skull);
+  headG.add(mesh(new THREE.SphereGeometry(.218,22,14,0,Math.PI*2,0,Math.PI*.56),mat(HAIR[i%5],.9),0,.285,-.02));
+  if(i%3===1) headG.add(sph(.095,mat(HAIR[i%5],.9),0,.42,-.17));
+  for(const sd of [-1,1]){ const eye=sph(.021,M.blackMetal,sd*.072,.26,.185); eye.castShadow=false; headG.add(eye); eyes.push(eye); }
   const blob=mesh(new THREE.CircleGeometry(.45,20),new THREE.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.2,depthWrite:false}),0,.015,.1);
   blob.rotation.x=-Math.PI/2; blob.castShadow=false; g.add(blob);
   const tag=labelSprite(p.name,{size:40,scale:.8}); tag.position.y=2.28; g.add(tag);
   const role=labelSprite(p.role,{size:29,bg:'rgba(255,255,255,.92)',fg:'#1e293b',scale:.56}); role.position.y=1.98; g.add(role);
-  const cup=cyl(.05,.04,.09,M.white,0,-.56,.06,12); arms[1].add(cup);
-  animated.push({g,phase:i*1.37,act:'coffee',arms,legs:[],head:null,torso:null,baseX:null,baseZ:null,baseRot:0});
+  const cup=cyl(.05,.04,.09,M.white,0,-.34,.05,12); elbows[1].add(cup);
+  animated.push({g,phase:i*1.37,act:'coffee',arms,legs:[],elbows,knees:[],eyes,head:headG,torso:torsoG,baseX:null,baseZ:null,baseRot:0,speed:.86+hash01(i+3)*.32,blink:2.4+hash01(i+11)*2.2,headLag:0});
   return g;
 }
 function coffeeShopProps(theme){
@@ -1306,74 +1349,119 @@ $('lightBtn').onclick=()=>{ lightMode=lightMode==='siang'?'senja':'siang'; apply
 
 // ---------- Loop ----------
 const clock=new THREE.Clock();
+let elapsed=0;
 function tick(){
   requestAnimationFrame(tick);
-  const t=clock.getElapsedTime();
+  const dt=Math.min(clock.getDelta(),.05); elapsed+=dt; const t=elapsed;
   for(const a of animated){
-    const ph=a.phase, tt=t+ph;
-    a.g.position.y=(a.g.userData.baseY||0)+Math.abs(Math.sin(tt*2.1))*.02;
-    if(a.baseX!==null && a.baseX!==undefined && (a.act==='carry'||a.act==='walk'||a.act==='serve')){
-      const range=a.act==='carry'?1.7:1.25, sp=a.act==='carry'?.55:.42;
-      const cyc=Math.sin(tt*sp), dir=Math.cos(tt*sp)>=0?1:-1;
+    const ph=a.phase, sp=a.speed||1, tt=(t+ph)*sp;
+    const baseY=a.g.userData.baseY||0;
+    // Target pose default: idle hidup (napas, goyang halus, berat badan bergeser)
+    const P={aLx:Math.sin(tt*1.5)*.07,aLz:-.12,aRx:-Math.sin(tt*1.5)*.07,aRz:.12,
+      eL:-.22+Math.sin(tt*1.5+1)*.05,eR:-.22-Math.sin(tt*1.5+1)*.05,
+      lL:0,lR:0,kL:.04,kR:.04,hx:Math.sin(tt*.9)*.04,hy:Math.sin(tt*.55)*.32,
+      tx:Math.sin(tt*1.5)*.015,ty:Math.sin(tt*.8)*.05,bob:Math.sin(tt*1.5)*.008,lean:0};
+    const walking=a.baseX!==null && a.baseX!==undefined && (a.act==='carry'||a.act==='walk'||a.act==='serve');
+    if(walking){
+      const range=a.act==='carry'?1.7:1.25, wSp=(a.act==='carry'?.5:.4)*sp;
+      const cyc=Math.sin((t+ph)*wSp), dir=Math.cos((t+ph)*wSp)>=0?1:-1;
+      // Berbalik arah dengan easing di ujung lintasan, bukan putar patah
+      const turn=smooth01(Math.min(1,Math.abs(Math.cos((t+ph)*wSp))*2.2));
       a.g.position.x=a.baseX+cyc*range;
-      a.g.position.y=(a.g.userData.baseY||0)+Math.abs(Math.sin(tt*5.2))*.035;
-      a.g.rotation.y=(a.baseRot||0)+(dir>0?Math.PI/2:-Math.PI/2)*.85;
-      if(a.legs?.length){ a.legs[0].rotation.x=Math.sin(tt*5.2)*.5; a.legs[1].rotation.x=-Math.sin(tt*5.2)*.5; }
+      const step=tt*4.6;
+      P.bob=Math.abs(Math.sin(step))*.045;
+      P.lL=Math.sin(step)*.52; P.lR=-Math.sin(step)*.52;
+      P.kL=.12+Math.max(0,Math.sin(step-1.1))*.55;      // lutut menekuk saat kaki mengayun
+      P.kR=.12+Math.max(0,-Math.sin(step-1.1))*.55;
+      P.ty=Math.sin(step)*.09; P.lean=Math.sin(step)*.035;
+      if(a.act==='carry'){ P.aLx=-.92;P.aRx=-.92;P.eL=-.5;P.eR=-.5;P.tx=.1; }
+      else { P.aLx=Math.sin(step)*.42*turn;P.aRx=-Math.sin(step)*.42*turn;P.eL=-.35-Math.max(0,-Math.sin(step))*.3;P.eR=-.35-Math.max(0,Math.sin(step))*.3; }
+      P.hy=Math.sin(tt*.6)*.18;
+      a.g.rotation.y=dampAngle(a.g.rotation.y,(a.baseRot||0)+(dir>0?Math.PI/2:-Math.PI/2)*.88,3.2,dt);
     }
     if(a.act==='stair'){
-      const cyc=(Math.sin(t*.45+ph)*.5+.5), up=Math.cos(t*.45+ph)>=0;
-      a.g.position.set(VOID.x0-1.05,.42+cyc*(FH*2-.6),VOID.z1-.4-cyc*6.2);
-      a.g.rotation.y=up?Math.PI:0;
-      if(a.legs?.length){ a.legs[0].rotation.x=Math.sin(t*5)*.45; a.legs[1].rotation.x=-Math.sin(t*5)*.45; }
-      if(a.arms?.length){ a.arms[0].rotation.x=Math.sin(t*5)*.3; a.arms[1].rotation.x=-Math.sin(t*5)*.3; }
-      continue;
+      const u=(Math.sin(t*.42+ph)*.5+.5), up=Math.cos(t*.42+ph)>=0;
+      const e=easeInOut(u);
+      a.g.position.set(VOID.x0-1.05,.42+e*(FH*2-.6),VOID.z1-.4-e*6.2);
+      a.g.rotation.y=dampAngle(a.g.rotation.y,up?Math.PI:0,3,dt);
+      const step=tt*4.4;
+      P.bob=Math.abs(Math.sin(step))*.04;
+      P.lL=Math.sin(step)*.48;P.lR=-Math.sin(step)*.48;
+      P.kL=.25+Math.max(0,Math.sin(step-1))*.6;P.kR=.25+Math.max(0,-Math.sin(step-1))*.6;
+      P.aLx=Math.sin(step)*.35;P.aRx=-Math.sin(step)*.35;P.eL=-.4;P.eR=-.4;P.tx=.08;P.ty=Math.sin(step)*.07;
+    } else if(a.arms?.length){
+      switch(a.act){
+        case 'saw': { const s1=Math.sin(tt*4.2); P.aRx=-1.1+s1*.4;P.eR=-.25-Math.max(0,-s1)*.45;
+          P.aLx=-.9;P.eL=-.35;P.tx=.2+Math.sin(tt*4.2-.7)*.07;P.hx=.3;P.ty=s1*.05; break; }
+        case 'chisel': P.aRx=-.95+Math.sin(tt*6.4)*.13;P.eR=-.5+Math.sin(tt*6.4)*.2;
+          P.aLx=-.82;P.eL=-.4;P.tx=.24;P.hx=.4;P.hy=Math.sin(tt*.8)*.12; break;
+        case 'barista': P.aRx=-1.0+Math.sin(tt*2.3)*.2;P.aRz=.12+Math.cos(tt*2.3)*.16;P.eR=-.45;
+          P.aLx=-.68+Math.cos(tt*2.3)*.14;P.eL=-.55;P.hy=Math.sin(tt*1.1)*.34;P.hx=.14; break;
+        case 'cook': P.aRx=-.98;P.aRz=.12+Math.sin(tt*3.1)*.28;P.eR=-.35+Math.cos(tt*3.1)*.18;
+          P.aLx=-.52;P.eL=-.6;P.hx=.3;P.tx=.12; break;
+        case 'sew': P.aLx=-.9+Math.sin(tt*4.6)*.09;P.aRx=-.9-Math.sin(tt*4.6)*.09;P.eL=-.55;P.eR=-.55;
+          P.hx=.37;P.tx=.16; break;
+        case 'photo': P.aLx=-1.28;P.aRx=-1.28;P.eL=-.3;P.eR=-.3;P.hy=Math.sin(tt*.8)*.3;P.hx=.05; break;
+        case 'cashier': P.aRx=-.85+Math.sin(tt*2.0)*.24;P.eR=-.4;P.aLx=-.42;P.eL=-.7;
+          P.hy=Math.sin(tt*1.0)*.38;P.hx=.16; break;
+        case 'serve': if(!walking){ P.aRx=-1.42+Math.sin(tt*1.5)*.16;P.aRz=.46;P.eR=-.15;
+          P.aLx=-.28;P.eL=-.5;P.hy=Math.sin(tt*.75)*.32; } break;
+        case 'phone': { const on=pulse(tt,7.5,.55);   // transisi telepon<->ketik ber-easing
+          P.aRx=(-.92)*(1-on)+(-2.15)*on; P.aRz=.12*(1-on)+(-.3)*on; P.eR=(-.5)*(1-on)+(-.9)*on;
+          P.aLx=-.92+Math.cos(tt*5.6)*.07*(1-on); P.eL=-.5;
+          P.hx=.3*(1-on)+.04*on; P.hy=.22*on; P.tx=.1*(1-on); break; }
+        case 'type': P.aLx=-.92+Math.sin(tt*5.8)*.07;P.aRx=-.92+Math.cos(tt*5.8)*.07;
+          P.eL=-.5+Math.sin(tt*5.8+1.2)*.09;P.eR=-.5+Math.cos(tt*5.8+1.2)*.09;
+          P.hx=.3+Math.sin(tt*1.2)*.045;P.tx=.1; break;
+        case 'coffee': { const sip=pulse(tt,5.2,.42);
+          P.aRx=.55-sip*1.35;P.eR=-.5-sip*.75;P.aLx=.5;P.eL=-.55;
+          P.hy=Math.sin(tt*.6)*.3*(1-sip);P.hx=-.12*sip; break; }
+        case 'look': P.aLx=-.68;P.aRx=-.68;P.eL=-.45;P.eR=-.45;
+          P.hx=.36+Math.sin(tt*.55)*.07;P.tx=.09;P.hy=Math.sin(tt*.5)*.2; break;
+        case 'walk': case 'carry': break; // pose jalan dihitung di atas
+        default: break;
+      }
     }
-    if(!a.arms?.length) continue;
-    const [aL,aR]=a.arms;
-    const reset=()=>{ aL.rotation.set(0,0,-.14); aR.rotation.set(0,0,.14);
-      if(a.head) a.head.rotation.set(0,0,0); if(a.torso) a.torso.rotation.set(0,0,0); };
-    reset();
-    switch(a.act){
-      case 'saw': aR.rotation.x=-1.15+Math.sin(tt*4.6)*.42; aL.rotation.x=-.95;
-        if(a.torso) a.torso.rotation.x=.22+Math.sin(tt*4.6)*.06; if(a.head) a.head.rotation.x=.3; break;
-      case 'chisel': aR.rotation.x=-1.0+Math.sin(tt*7)*.14; aL.rotation.x=-.85;
-        if(a.torso) a.torso.rotation.x=.26; if(a.head) a.head.rotation.x=.42; break;
-      case 'barista': aR.rotation.x=-1.05+Math.sin(tt*2.6)*.22; aR.rotation.z=.14+Math.cos(tt*2.6)*.18;
-        aL.rotation.x=-.7+Math.cos(tt*2.6)*.15; if(a.head) a.head.rotation.y=Math.sin(tt*1.3)*.35; break;
-      case 'cook': aR.rotation.x=-1.0; aR.rotation.z=.14+Math.sin(tt*3.4)*.3;
-        aL.rotation.x=-.55; if(a.head) a.head.rotation.x=.3; break;
-      case 'sew': aL.rotation.x=-.95+Math.sin(tt*5)*.1; aR.rotation.x=-.95-Math.sin(tt*5)*.1;
-        if(a.head) a.head.rotation.x=.38; break;
-      case 'photo': aL.rotation.x=-1.35; aR.rotation.x=-1.35;
-        if(a.head) a.head.rotation.y=Math.sin(tt*.9)*.3; break;
-      case 'carry': aL.rotation.x=-.95; aR.rotation.x=-.95; break;
-      case 'cashier': aR.rotation.x=-.9+Math.sin(tt*2.2)*.25; aL.rotation.x=-.45;
-        if(a.head) a.head.rotation.y=Math.sin(tt*1.1)*.4; break;
-      case 'serve': aR.rotation.x=-1.5+Math.sin(tt*1.6)*.18; aR.rotation.z=.5;
-        aL.rotation.x=-.3; if(a.head) a.head.rotation.y=Math.sin(tt*.8)*.35; break;
-      case 'phone': { const onCall=Math.sin(tt*.55)>0;
-        aR.rotation.x=onCall?-2.35:-.95+Math.sin(tt*6)*.08; aR.rotation.z=onCall?-.25:.14;
-        aL.rotation.x=-.95+Math.cos(tt*6)*.08;
-        if(a.head){ a.head.rotation.x=onCall?0:.3; a.head.rotation.y=onCall?.25:0; } break; }
-      case 'type': aL.rotation.x=-.98+Math.sin(tt*6.4)*.09; aR.rotation.x=-.98+Math.cos(tt*6.4)*.09;
-        if(a.head) a.head.rotation.x=.32+Math.sin(tt*1.4)*.05; break;
-      case 'coffee': { const sip=Math.max(0,Math.sin(tt*1.15));
-        aR.rotation.x=.8-sip*1.55; aL.rotation.x=.8;
-        if(a.head) a.head.rotation.y=Math.sin(tt*.7)*.3; break; }
-      case 'look': aL.rotation.x=-.75; aR.rotation.x=-.75;
-        if(a.head) a.head.rotation.x=.38+Math.sin(tt*.6)*.08;
-        if(a.torso) a.torso.rotation.x=.1; break;
-      case 'walk': aL.rotation.x=Math.sin(tt*5.2)*.35; aR.rotation.x=-Math.sin(tt*5.2)*.35;
-        if(a.head) a.head.rotation.y=Math.sin(tt*.7)*.3; break;
-      default: aL.rotation.x=Math.sin(tt*1.8)*.12; aR.rotation.x=-Math.sin(tt*1.8)*.12;
-        if(a.head) a.head.rotation.y=Math.sin(tt*.65)*.4;
+    // Terapkan pose dengan damping (follow-through: kepala lebih lambat dari badan)
+    const R=11;
+    if(a.arms?.length){
+      const [aL,aR]=a.arms;
+      aL.rotation.x=damp(aL.rotation.x,P.aLx,R,dt); aL.rotation.z=damp(aL.rotation.z,P.aLz,R,dt);
+      aR.rotation.x=damp(aR.rotation.x,P.aRx,R,dt); aR.rotation.z=damp(aR.rotation.z,P.aRz,R,dt);
+      if(a.elbows?.length){ a.elbows[0].rotation.x=damp(a.elbows[0].rotation.x,P.eL,R,dt);
+        a.elbows[1].rotation.x=damp(a.elbows[1].rotation.x,P.eR,R,dt); }
     }
+    if(a.legs?.length){
+      a.legs[0].rotation.x=damp(a.legs[0].rotation.x,P.lL,14,dt);
+      a.legs[1].rotation.x=damp(a.legs[1].rotation.x,P.lR,14,dt);
+      if(a.knees?.length){ a.knees[0].rotation.x=damp(a.knees[0].rotation.x,P.kL,14,dt);
+        a.knees[1].rotation.x=damp(a.knees[1].rotation.x,P.kR,14,dt); }
+    }
+    if(a.torso){
+      a.torso.rotation.x=damp(a.torso.rotation.x,P.tx,7,dt);
+      a.torso.rotation.y=damp(a.torso.rotation.y,P.ty,7,dt);
+      a.torso.rotation.z=damp(a.torso.rotation.z,P.lean,7,dt);
+      const br=1+Math.sin(tt*1.5)*.012;               // napas
+      a.torso.scale.set(br,1,br);
+    }
+    if(a.head){
+      a.headLag=damp(a.headLag,P.hy,4.5,dt);           // kepala menyusul (follow-through)
+      a.head.rotation.y=a.headLag;
+      a.head.rotation.x=damp(a.head.rotation.x,P.hx,6,dt);
+      a.head.rotation.z=damp(a.head.rotation.z,-P.lean*.7,6,dt);
+    }
+    if(a.eyes?.length){                                 // kedip berkala halus
+      const cyc=(t+ph*3)%(a.blink||3.4);
+      const lid=cyc<.16?1-Math.sin(cyc/.16*Math.PI)*.88:1;
+      for(const e of a.eyes) e.scale.y=Math.max(.12,lid);
+    }
+    a.g.position.y=baseY+P.bob;
   }
-  if(liftCabin) liftCabin.position.y=.15+(Math.sin(t*.32)*.5+.5)*(FH*2);
-  if(holo){ holo.position.y=1.95+Math.sin(t*1.3)*.07; holo.rotation.y=.5+Math.sin(t*.6)*.14; }
-  if(tour){ cam.theta+=.0035; cam.phi=1.0+Math.sin(t*.35)*.14; camGoal=null; applyCam(); }
+  if(liftCabin) liftCabin.position.y=.15+easeInOut(Math.sin(t*.3)*.5+.5)*(FH*2);
+  if(holo){ holo.position.y=1.95+Math.sin(t*1.2)*.06; holo.rotation.y=.5+Math.sin(t*.55)*.13; }
+  if(tour){ cam.theta+=dt*.21; cam.phi=1.0+Math.sin(t*.33)*.13; camGoal=null; applyCam(); }
   else if(camGoal){
-    const k=.07;
+    const k=1-Math.exp(-4.2*dt);
     cam.theta+=(camGoal.theta-cam.theta)*k;
     cam.phi+=(camGoal.phi-cam.phi)*k;
     cam.radius+=(camGoal.radius-cam.radius)*k;
