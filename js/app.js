@@ -6,22 +6,22 @@ import { MeshoptDecoder } from '../vendor/libs/meshopt_decoder.module.js';
 export const PRESETS = {
   umum: { label:'🏢 Kantor Umum', name:'Kantor Kita', theme:'#2563eb', props:'umum',
     rooms:[['Resepsionis',1],['Ruang Rapat',1],['Operasional & SDM',2],['Keuangan & Direksi',3],['Ruang Terbuka & Coffee Shop',1]],
-    people:[['Andi','Direktur',3,'#2563eb'],['Bina','Keuangan',3,'#db2777'],['Citra','Operasional',2,'#059669'],['Dodi','Resepsionis',0,'#d97706'],['Eka','SDM',2,'#7c3aed'],['Dimas','Barista',4,'#6b4a2f'],['Sari','Pelanggan Ngopi',4,'#8a6d5a'],['Bimo','Pelanggan Ngopi',4,'#54606e']] },
+    people:[['Andi','Direktur',3,'#2563eb'],['Bina','Keuangan',3,'#db2777'],['Citra','Operasional',2,'#059669'],['Dodi','Resepsionis',0,'#d97706'],['Joko','Satpam',0,'#1e3a5f'],['Eka','SDM',2,'#7c3aed'],['Dimas','Barista',4,'#6b4a2f'],['Sari','Pelanggan Ngopi',4,'#8a6d5a'],['Bimo','Pelanggan Ngopi',4,'#54606e']] },
   furniture: { label:'🪑 Bisnis Furniture', name:'Furniture Kayu Jati', theme:'#b45309', props:'furniture',
     rooms:[['Showroom & Penjualan',1],['Kasir & Admin',1],['Desain & Pemasaran',2],['Bengkel Tukang & Finishing',3],['Gudang & Pengiriman',3],['Ruang Terbuka & Coffee Shop',1]],
-    people:[['Eko','Pemilik',2,'#92400e'],['Fani','Penjual',0,'#db2777'],['Intan','Kasir',1,'#d97706'],['Raka','Desainer Produk',2,'#2563eb'],['Sinta','Pemasaran Online',2,'#7c3aed'],['Gilang','Tukang Kayu',3,'#059669'],['Joko','Tukang Ukir & Finishing',3,'#b45309'],['Hadi','Gudang & Pengiriman',4,'#475569'],['Dimas','Barista',5,'#6b4a2f'],['Sari','Pelanggan Ngopi',5,'#8a6d5a'],['Bimo','Pelanggan Ngopi',5,'#54606e']] },
+    people:[['Eko','Pemilik',2,'#92400e'],['Fani','Penjual',0,'#db2777'],['Bambang','Satpam',0,'#1e3a5f'],['Intan','Kasir',1,'#d97706'],['Raka','Desainer Produk',2,'#2563eb'],['Sinta','Pemasaran Online',2,'#7c3aed'],['Gilang','Tukang Kayu',3,'#059669'],['Joko','Tukang Ukir & Finishing',3,'#b45309'],['Hadi','Gudang & Pengiriman',4,'#475569'],['Dimas','Barista',5,'#6b4a2f'],['Sari','Pelanggan Ngopi',5,'#8a6d5a'],['Bimo','Pelanggan Ngopi',5,'#54606e']] },
   fashion: { label:'👗 Toko Fashion', name:'Butik Senja', theme:'#db2777', props:'fashion',
     rooms:[['Area Display & Pramuniaga',1],['Kasir',1],['Desain Koleksi & Pemasaran',2],['Produksi Jahit & QC',3],['Gudang Stok',3],['Ruang Terbuka & Coffee Shop',1]],
-    people:[['Jihan','Pemilik',2,'#db2777'],['Kiki','Pramuniaga',0,'#7c3aed'],['Lala','Kasir',1,'#d97706'],['Nadia','Desainer Koleksi',2,'#ec4899'],['Rani','Konten & Sosmed',2,'#2563eb'],['Sari','Penjahit',3,'#059669'],['Mira','QC & Gudang Stok',4,'#475569'],['Dimas','Barista',5,'#6b4a2f'],['Sari','Pelanggan Ngopi',5,'#8a6d5a'],['Bimo','Pelanggan Ngopi',5,'#54606e']] },
+    people:[['Jihan','Pemilik',2,'#db2777'],['Kiki','Pramuniaga',0,'#7c3aed'],['Joko','Satpam',0,'#1e3a5f'],['Lala','Kasir',1,'#d97706'],['Nadia','Desainer Koleksi',2,'#ec4899'],['Rani','Konten & Sosmed',2,'#2563eb'],['Sari','Penjahit',3,'#059669'],['Mira','QC & Gudang Stok',4,'#475569'],['Dimas','Barista',5,'#6b4a2f'],['Sari','Pelanggan Ngopi',5,'#8a6d5a'],['Bimo','Pelanggan Ngopi',5,'#54606e']] },
   kuliner: { label:'🍽️ Kuliner / Restoran', name:'Warung Rasa Nusantara', theme:'#dc2626', props:'kuliner',
     rooms:[['Area Makan',1],['Kasir',1],['Dapur & Koki',2],['Pemasaran & Delivery Order',2],['Gudang Bahan & Kantor',3],['Ruang Terbuka & Coffee Shop',1]],
-    people:[['Nina','Pemilik',4,'#dc2626'],['Omar','Koki',2,'#f8fafc'],['Putri','Pelayan',0,'#059669'],['Rian','Kasir',1,'#2563eb'],['Dewi','Delivery Order',3,'#d97706'],['Budi','Gudang Bahan',4,'#475569'],['Dimas','Barista',5,'#6b4a2f'],['Sari','Pelanggan Ngopi',5,'#8a6d5a'],['Bimo','Pelanggan Ngopi',5,'#54606e']] },
+    people:[['Nina','Pemilik',4,'#dc2626'],['Omar','Koki',2,'#f8fafc'],['Putri','Pelayan',0,'#059669'],['Joko','Satpam',0,'#1e3a5f'],['Rian','Kasir',1,'#2563eb'],['Dewi','Delivery Order',3,'#d97706'],['Budi','Gudang Bahan',4,'#475569'],['Dimas','Barista',5,'#6b4a2f'],['Sari','Pelanggan Ngopi',5,'#8a6d5a'],['Bimo','Pelanggan Ngopi',5,'#54606e']] },
   agensi: { label:'💡 Jasa / Agensi', name:'Agensi Kreatif Kita', theme:'#7c3aed', props:'agensi',
     rooms:[['Resepsionis & Ruang Klien',1],['Studio Kreatif',2],['Produksi Digital & Pemasaran',3],['Ruang Terbuka & Coffee Shop',1]],
-    people:[['Sari','Direktur Kreatif',1,'#7c3aed'],['Tono','Desainer',1,'#2563eb'],['Laras','Penulis Konten',1,'#db2777'],['Umi','Account Manager',0,'#d97706'],['Vino','Programmer',2,'#059669'],['Rafi','Editor Video',2,'#0ea5e9'],['Maya','Pemasaran',2,'#ec4899'],['Dimas','Barista',3,'#6b4a2f'],['Nina','Pelanggan Ngopi',3,'#8a6d5a'],['Bimo','Pelanggan Ngopi',3,'#54606e']] },
+    people:[['Sari','Direktur Kreatif',1,'#7c3aed'],['Joko','Satpam',0,'#1e3a5f'],['Tono','Desainer',1,'#2563eb'],['Laras','Penulis Konten',1,'#db2777'],['Umi','Account Manager',0,'#d97706'],['Vino','Programmer',2,'#059669'],['Rafi','Editor Video',2,'#0ea5e9'],['Maya','Pemasaran',2,'#ec4899'],['Dimas','Barista',3,'#6b4a2f'],['Nina','Pelanggan Ngopi',3,'#8a6d5a'],['Bimo','Pelanggan Ngopi',3,'#54606e']] },
   online: { label:'📦 Toko Online', name:'Toko Online Berkah', theme:'#059669', props:'online',
     rooms:[['Admin & Customer Service',1],['Kasir & Keuangan',1],['Studio Foto & Pemasaran Marketplace',2],['Packing & Gudang Pengiriman',3],['Ruang Terbuka & Coffee Shop',1]],
-    people:[['Wati','Pemilik',0,'#059669'],['Xena','Customer Service',0,'#db2777'],['Fajar','Keuangan',1,'#2563eb'],['Zahra','Fotografer Produk',2,'#7c3aed'],['Dimas','Pemasaran Marketplace',2,'#d97706'],['Yusuf','Packing',3,'#475569'],['Andra','Gudang Pengiriman',3,'#0ea5e9'],['Raka','Barista',4,'#6b4a2f'],['Sari','Pelanggan Ngopi',4,'#8a6d5a'],['Bimo','Pelanggan Ngopi',4,'#54606e']] },
+    people:[['Wati','Pemilik',0,'#059669'],['Joko','Satpam',0,'#1e3a5f'],['Xena','Customer Service',0,'#db2777'],['Fajar','Keuangan',1,'#2563eb'],['Zahra','Fotografer Produk',2,'#7c3aed'],['Dimas','Pemasaran Marketplace',2,'#d97706'],['Yusuf','Packing',3,'#475569'],['Andra','Gudang Pengiriman',3,'#0ea5e9'],['Raka','Barista',4,'#6b4a2f'],['Sari','Pelanggan Ngopi',4,'#8a6d5a'],['Bimo','Pelanggan Ngopi',4,'#54606e']] },
 };
 const clampFloor = f => Math.min(3, Math.max(1, Number(f)||1));
 function presetConfig(key){
@@ -256,6 +256,7 @@ function activityOf(role){
   const r=(role||'').toLowerCase();
   if(r.includes('tukang kayu')) return 'saw';
   if(r.includes('ukir')||r.includes('finishing')) return 'chisel';
+  if(r.includes('satpam')||r.includes('keamanan')) return 'look';
   if(r.includes('barista')) return 'barista';
   if(r.includes('koki')) return 'cook';
   if(r.includes('penjahit')) return 'sew';
@@ -316,8 +317,53 @@ const rbAnimCache = {};
 let rbGen = 0, rbCounters = {female:0, male:0};
 let rbStats = {loaded:0, failed:0, pending:0, avatars:{}, clips:{}};
 function rbSexOf(p,i){ return RB_FEMALE_NAMES.has(p.name) ? 'female' : (p.name==='Nama Baru' ? (i%2?'female':'male') : 'male'); }
+// ---- Tint pakaian Rocketbox per orang (v37) ----
+// Material *_body = pakaian (+ kulit tangan di atlas yang sama); *_head dan
+// *_opacity (rambut/wajah) TIDAK disentuh. Tekstur jas nyaris hitam sehingga
+// tint multiply biasa tak terlihat: shader mengganti warna netral (jas gelap
+// + kemeja terang) dengan warna pakaian per orang sambil menjaga luminansi
+// lipatan, kulit (r>>b) dan warna jenuh (dasi) dipertahankan. force=true
+// untuk seragam satpam/barista: warna jenuh ikut diwarnai (pola tetap).
+function rbTintClothes(root, hex, force) {
+  const tint = new THREE.Color(hex);
+  if (typeof hex === 'string') tint.offsetHSL(0, -0.28, -0.10);
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const out = mats.map((m) => {
+      if (!/_body$/i.test(m.name || '')) return m;
+      const c = m.clone();
+      c.onBeforeCompile = (sh) => {
+        sh.uniforms.uTint = { value: tint };
+        sh.uniforms.uForce = { value: force ? 1 : 0 };
+        sh.fragmentShader = 'uniform vec3 uTint;\nuniform float uForce;\n' +
+          sh.fragmentShader.replace('#include <map_fragment>', `
+#include <map_fragment>
+{
+  vec3 tc = diffuseColor.rgb;
+  float mx = max(tc.r, max(tc.g, tc.b));
+  float mn = min(tc.r, min(tc.g, tc.b));
+  float lum = dot(tc, vec3(0.299, 0.587, 0.114));
+  float skin = smoothstep(0.05, 0.16, tc.r - tc.b) * smoothstep(0.10, 0.28, tc.r)
+    * smoothstep(0.16, 0.34, tc.g / max(tc.r, 0.001));
+  float colored = smoothstep(0.08, 0.20, mx - mn) * (1.0 - skin) * (1.0 - uForce);
+  vec3 suit = uTint * clamp(1.12 + 7.0 * lum, 1.12, 1.70)
+    * mix(0.18, 1.0, smoothstep(0.003, 0.030, lum)); // sepatu tetap gelap
+  vec3 shirt = mix(uTint, vec3(1.0), 0.62 - 0.57 * uForce) * clamp(0.72 + 0.5 * lum, 0.72, 1.12);
+  vec3 cloth = mix(suit, shirt, smoothstep(0.16, 0.42, lum));
+  diffuseColor.rgb = mix(cloth, tc, max(skin, colored * 0.9));
+}`);
+      };
+      c.customProgramCacheKey = () => 'rb-tint-v37';
+      return c;
+    });
+    o.material = Array.isArray(o.material) ? out : out[0];
+  });
+}
+
 function rbAvatarFor(p,i,act){
   const r=(p.role||'').toLowerCase(), sex=rbSexOf(p,i);
+  if(r.includes('satpam')||r.includes('keamanan')) return ['Pilot_Male_01','male'];
   if(r.includes('tukang kayu')) return ['Wood_Male_01','male'];
   if(r.includes('ukir')||r.includes('finishing')) return ['Construction_Male_01','male'];
   if(r.includes('koki')) return ['Chef_Female_01','female'];
@@ -388,6 +434,8 @@ async function attachRocketbox(rec){
         else if(/Finger\d$/.test(o.name)) bones.finger.push({bone:o,base:o.quaternion.clone()});
       }
     });
+    rbTintClothes(root, rec.p.color,
+      /satpam|keamanan|barista|koki/i.test(rec.p.role||''));
     rec.g.add(root);
     if(rec.act==='type'||rec.act==='sew'){
       const desk=rbDeskProp(rec.p.color); desk.scale.setScalar(1.19); rec.g.add(desk);
